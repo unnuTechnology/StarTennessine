@@ -1,4 +1,4 @@
-> 未经审查。
+> ⚠️ 包含未经审查的 AI 生成内容。
 
 <div align="center">
 
@@ -336,7 +336,7 @@ StarTennessine/
 
 ## ⚖️ 许可与致谢
 
-本项目以 **MIT** 许可证开源，版权归 **unnuTechnology** 所有。完整条款见 [LICENSE](LICENSE)。
+本项目以 **PolyForm NonCommercial License 1.0.0** 许可证开放在公共领域，版权归 **unnuTechnology** 所有。完整条款见 [LICENSE](LICENSE)。
 
 星鿬得以实现，离不开以下开源项目与资源：
 
