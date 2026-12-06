@@ -1,4 +1,4 @@
-![Poster](images/Poster.png)
+> 未经审查。
 
 <div align="center">
 
@@ -49,15 +49,7 @@ Star 数据会同步到浏览器本地的 IndexedDB。浏览、搜索与排序�
 
 ## 🖼️ 截图与设计稿
 
-<p align="center">
-  <img src="images/Poster.png" alt="星鿬新标签页设计稿" width="860" />
-</p>
-
-<p align="center">
-  <img src="images/Logo.png" alt="星鿬 Logo" width="96" />
-</p>
-
-> 上图为 Figma 文件「StarTennessine」中 **Desktop - 1** 画板的设计稿，采用 Material 3 Expressive 与暖金主题（primary `#725C0C`，surface `#FFF8F0`）。实际界面会随版本迭代调整，以当前构建为准。
+WIP...
 
 ## 🚀 快速开始
 
