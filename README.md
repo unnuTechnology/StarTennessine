@@ -6,7 +6,7 @@
 
 **星鿬 - GitHub Stars 新标签页**
 
-搜索互联网，也浏览你收藏的开源世界。
+Relight your stars
 
 [![总 Commit](https://img.shields.io/github/commit-activity/t/unnuTechnology/StarTennessine?style=for-the-badge&label=%E6%80%BB%20COMMIT)](https://github.com/unnuTechnology/StarTennessine) [![贡献者数](https://img.shields.io/github/contributors-anon/unnuTechnology/StarTennessine?style=for-the-badge&label=%E8%B4%A1%E7%8C%AE%E8%80%85%E6%95%B0)](https://github.com/unnuTechnology/StarTennessine/graphs/contributors) [![最常用语言](https://img.shields.io/github/languages/top/unnuTechnology/StarTennessine?style=for-the-badge&label=%E6%9C%80%E5%B8%B8%E7%94%A8%E8%AF%AD%E8%A8%80)](https://github.com/unnuTechnology/StarTennessine) [![Issues](https://img.shields.io/github/issues/unnuTechnology/StarTennessine?style=for-the-badge&label=ISSUES)](https://github.com/unnuTechnology/StarTennessine/issues) [![Pull Requests](https://img.shields.io/github/issues-pr/unnuTechnology/StarTennessine?style=for-the-badge&label=PRs)](https://github.com/unnuTechnology/StarTennessine/pulls) [![License](https://img.shields.io/github/license/unnuTechnology/StarTennessine?style=for-the-badge&label=%E8%AE%B8%E5%8F%AF)](LICENSE) [![Forks](https://img.shields.io/github/forks/unnuTechnology/StarTennessine?style=for-the-badge&label=FORK%20%E6%95%B0)](https://github.com/unnuTechnology/StarTennessine/forks) [![Stars](https://img.shields.io/github/stars/unnuTechnology/StarTennessine?style=for-the-badge&label=STAR%20%E6%95%B0)](https://github.com/unnuTechnology/StarTennessine)
 
@@ -238,13 +238,16 @@ GitHub GraphQL API 要求请求携带身份凭证，因此「全量同步 + List
 
 ### 计划中
 
-- [ ] 在扩展内直接 Star / 取消 Star 仓库。
-- [ ] 主题色自定义，同时保留 Material 3 令牌体系与亮暗两套方案。
-- [ ] 多 GitHub 账号切换与独立数据空间。
-- [ ] 按语言、主题标签、List 组合筛选。
-- [ ] 更多搜索引擎与自定义搜索地址。
-- [ ] 界面国际化。
-- [ ] 评估上架 Chrome Web Store 与 Firefox Add-ons。
+- [ ] 用 M3E Vue 组件库与 M3 生成调色板
+- [ ] 优化设置界面
+- [ ] 把控制项做成按钮组
+- [ ] 不展示没有社交媒体预览的 Banner
+- [ ] 更换主色调
+- [ ] 背景图与模糊
+- [ ] 更加 Expressive 的设计
+- [ ] 自定义搜索引擎
+- [ ] 评估上架 Edge 与 Firefox 插件商城
+  - Chrome 商店不在考虑范围内
 
 ## ❓ FAQ
 
@@ -313,7 +316,7 @@ StarTennessine/
 ├─ wxt.config.ts              # WXT 配置
 ├─ package.json               # 依赖与脚本
 ├─ CONTRIBUTING.md            # 贡献指南
-├─ LICENSE                    # MIT 许可证
+├─ LICENSE                    # 许可证
 └─ README.md
 ```
 
