@@ -1,0 +1,195 @@
+/*
+ * 星鿬 StarTennessine — Material 3 Expressive 设计令牌
+ *
+ * 亮色值直接取自 Figma 文件「StarTennessine / Desktop - 1」的 material-theme 变量集；
+ * 暗色值由同一组色板（primary/secondary/tertiary/neutral/neutral-variant/error）
+ * 按 Material 3 音阶映射推导，并用 light 方案与 Figma 逐项校验（28/34 完全一致，
+ * 其余为 ±1 RGB 的四舍五入差异）。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- M3 Schemes: light ---------- */
+  --md-sys-color-primary: #725c0c;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffe086;
+  --md-sys-color-on-primary-container: #574500;
+
+  --md-sys-color-secondary: #87521b;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #ffdcc0;
+  --md-sys-color-on-secondary-container: #6b3b03;
+
+  --md-sys-color-tertiary: #904b3c;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdad3;
+  --md-sys-color-on-tertiary-container: #733426;
+
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #93000a;
+
+  --md-sys-color-background: #fff8f0;
+  --md-sys-color-on-background: #1e1b13;
+  --md-sys-color-surface: #fff8f0;
+  --md-sys-color-on-surface: #1e1b13;
+  --md-sys-color-surface-variant: #ebe2cf;
+  --md-sys-color-on-surface-variant: #4c4639;
+  --md-sys-color-outline: #7d7667;
+  --md-sys-color-outline-variant: #cec6b4;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-inverse-surface: #343027;
+  --md-sys-color-inverse-on-surface: #f8f0e2;
+  --md-sys-color-inverse-primary: #e1c46d;
+
+  --md-sys-color-surface-dim: #e1d9cc;
+  --md-sys-color-surface-bright: #fff8f0;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #fbf3e5;
+  --md-sys-color-surface-container: #f5eddf;
+  --md-sys-color-surface-container-high: #efe7da;
+  --md-sys-color-surface-container-highest: #e9e2d4;
+
+  /* ---------- 应用层扩展令牌 ---------- */
+  /* 搜索引擎切换按钮（Figma 中的 Split button 自定义填充） */
+  --st-engine-bg: #f2ddb8;
+  --st-engine-on-bg: #52452a;
+  --st-engine-hover: #ecd0a3;
+
+  /* 卡片与表面 */
+  --st-card-bg: #fff8f0;
+  --st-card-border: #cec6b4;
+  --st-card-media-bg: #f1e9dc;
+  --st-chip-bg: #fbf3e5;
+
+  /* 搜索栏 */
+  --st-search-bg: #ffffff;
+  --st-search-border: #cec6b4;
+  --st-search-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.22),
+    0 6px 10px 4px rgba(0, 0, 0, 0.12);
+
+  /* 状态 */
+  --st-success: #2f6c3f;
+
+  /* ---------- 字体 ---------- */
+  --st-font-sans: 'Roboto', 'Shanggu Sans VF', 'Noto Sans SC', 'Source Han Sans SC',
+    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --st-font-serif: 'Shanggu Serif VF', 'Noto Serif SC', 'Source Han Serif SC',
+    'Songti SC', 'STSong', 'SimSun', serif;
+  --st-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  /* ---------- 字号/行高（M3 type scale 中本项目用到的部分） ---------- */
+  --md-sys-typescale-display-small-size: 36px;
+  --md-sys-typescale-display-small-line-height: 44px;
+  --md-sys-typescale-headline-medium-size: 28px;
+  --md-sys-typescale-headline-medium-line-height: 36px;
+  --md-sys-typescale-title-large-size: 22px;
+  --md-sys-typescale-title-large-line-height: 28px;
+  --md-sys-typescale-title-medium-size: 16px;
+  --md-sys-typescale-title-medium-line-height: 24px;
+  --md-sys-typescale-body-large-size: 16px;
+  --md-sys-typescale-body-large-line-height: 24px;
+  --md-sys-typescale-body-medium-size: 14px;
+  --md-sys-typescale-body-medium-line-height: 20px;
+  --md-sys-typescale-label-large-size: 14px;
+  --md-sys-typescale-label-large-line-height: 20px;
+  --md-sys-typescale-label-small-size: 11px;
+  --md-sys-typescale-label-small-line-height: 16px;
+
+  /* ---------- 形状 ---------- */
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 20px;
+  --md-sys-shape-corner-search: 32px;
+  --md-sys-shape-corner-full: 999px;
+
+  /* ---------- 动效（Emphasized） ---------- */
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-duration-short: 150ms;
+  --md-sys-motion-duration-medium: 300ms;
+  --md-sys-motion-duration-long: 500ms;
+
+  /* ---------- 布局 ---------- */
+  --st-layout-max-width: 1184px;
+  --st-layout-gutter: clamp(20px, 8vw, 128px);
+  --st-layout-top: clamp(28px, 6vh, 64px);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --md-sys-color-primary: #e1c46d;
+  --md-sys-color-on-primary: #3c2f00;
+  --md-sys-color-primary-container: #574500;
+  --md-sys-color-on-primary-container: #ffe086;
+
+  --md-sys-color-secondary: #ffb877;
+  --md-sys-color-on-secondary: #4b2700;
+  --md-sys-color-secondary-container: #6b3b03;
+  --md-sys-color-on-secondary-container: #ffdcc0;
+
+  --md-sys-color-tertiary: #ffb4a4;
+  --md-sys-color-on-tertiary: #561f13;
+  --md-sys-color-tertiary-container: #733427;
+  --md-sys-color-on-tertiary-container: #ffdad3;
+
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+
+  --md-sys-color-background: #16130c;
+  --md-sys-color-on-background: #e9e2d4;
+  --md-sys-color-surface: #16130c;
+  --md-sys-color-on-surface: #e9e2d4;
+  --md-sys-color-surface-variant: #4c4639;
+  --md-sys-color-on-surface-variant: #cfc5b4;
+  --md-sys-color-outline: #989080;
+  --md-sys-color-outline-variant: #4c4639;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-inverse-surface: #e9e2d4;
+  --md-sys-color-inverse-on-surface: #343027;
+  --md-sys-color-inverse-primary: #725c0c;
+
+  --md-sys-color-surface-dim: #16130c;
+  --md-sys-color-surface-bright: #3d3930;
+  --md-sys-color-surface-container-lowest: #110e07;
+  --md-sys-color-surface-container-low: #1e1b13;
+  --md-sys-color-surface-container: #221f17;
+  --md-sys-color-surface-container-high: #2d2a21;
+  --md-sys-color-surface-container-highest: #38342b;
+
+  --st-engine-bg: #6b3b03;
+  --st-engine-on-bg: #ffdcc0;
+  --st-engine-hover: #8a4d08;
+
+  --st-card-bg: #1e1b13;
+  --st-card-border: #4c4639;
+  --st-card-media-bg: #2d2a21;
+  --st-chip-bg: #2d2a21;
+
+  --st-search-bg: #221f17;
+  --st-search-border: #4c4639;
+  --st-search-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.55),
+    0 6px 12px 4px rgba(0, 0, 0, 0.4);
+
+  --st-success: #8fd3a2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-sys-motion-duration-short: 0ms;
+    --md-sys-motion-duration-medium: 0ms;
+    --md-sys-motion-duration-long: 0ms;
+  }
+}

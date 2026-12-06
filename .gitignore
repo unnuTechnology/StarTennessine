@@ -1,0 +1,28 @@
+# 依赖
+node_modules/
+
+# WXT 构建产物与生成文件
+.wxt/
+.output/
+stats.html
+
+# 构建日志
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+*.local
+.idea/
+
+# 环境变量（可能包含 GitHub Token）
+.env
+.env.*
+!.env.example
+
+# 发布包
+*.zip
+*.crx
+*.xpi

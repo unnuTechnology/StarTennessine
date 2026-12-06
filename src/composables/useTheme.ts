@@ -1,0 +1,71 @@
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { ThemeMode } from '@/lib/types';
+import { useSettings } from './useSettings';
+
+export type ResolvedTheme = 'light' | 'dark';
+
+/** 供 index.html 首帧脚本同步读取，避免主题闪烁。 */
+export const THEME_STORAGE_KEY = 'st-theme';
+
+const QUERY = '(prefers-color-scheme: dark)';
+
+const systemDark = ref(false);
+let listenerCount = 0;
+let mediaQuery: MediaQueryList | null = null;
+
+function onSystemChange(event: MediaQueryListEvent): void {
+  systemDark.value = event.matches;
+}
+
+function apply(resolved: ResolvedTheme, mode: ThemeMode): void {
+  document.documentElement.dataset.theme = resolved;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    /* 隐私模式下 localStorage 不可用时忽略 */
+  }
+}
+
+/** 主题：跟随系统 / 强制亮色 / 强制深色，写入 `data-theme`。 */
+export function useTheme() {
+  const { settings, update } = useSettings();
+
+  const resolved = computed<ResolvedTheme>(() => {
+    if (settings.value.theme === 'system') return systemDark.value ? 'dark' : 'light';
+    return settings.value.theme;
+  });
+
+  watch(
+    [resolved, () => settings.value.theme],
+    ([next, mode]) => apply(next, mode),
+    { immediate: true },
+  );
+
+  onMounted(() => {
+    if (!mediaQuery) mediaQuery = window.matchMedia(QUERY);
+    systemDark.value = mediaQuery.matches;
+    if (listenerCount === 0) mediaQuery.addEventListener('change', onSystemChange);
+    listenerCount += 1;
+  });
+
+  onBeforeUnmount(() => {
+    listenerCount = Math.max(0, listenerCount - 1);
+    if (listenerCount === 0) mediaQuery?.removeEventListener('change', onSystemChange);
+  });
+
+  async function setMode(mode: ThemeMode): Promise<void> {
+    await update({ theme: mode });
+  }
+
+  /** 在当前生效主题的亮/暗之间切换。 */
+  async function toggle(): Promise<void> {
+    await setMode(resolved.value === 'dark' ? 'light' : 'dark');
+  }
+
+  return {
+    mode: computed(() => settings.value.theme),
+    resolved,
+    setMode,
+    toggle,
+  };
+}
