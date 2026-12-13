@@ -252,6 +252,12 @@ onMounted(async () => {
   max-width: calc(100% - 32px);
 }
 
+/* 统一药丸内部边距：四周内边距与按钮之间的间隙都用 8px，视觉上间距一致。 */
+.bottom-toolbar::part(bar) {
+  padding: 8px;
+  gap: 8px;
+}
+
 .page__content {
   padding: 0 var(--st-layout-gutter) calc(96px + env(safe-area-inset-bottom, 0px));
 }
