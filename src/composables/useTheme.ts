@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ColorSchemeId, ThemeMode } from '@/lib/types';
+import { applySchemeTokens } from '@/lib/theme';
 import { useSettings } from './useSettings';
 
 export type ResolvedTheme = 'light' | 'dark';
@@ -7,6 +8,7 @@ export type ResolvedTheme = 'light' | 'dark';
 /** 供 index.html 首帧脚本同步读取，避免主题闪烁。 */
 export const THEME_STORAGE_KEY = 'st-theme';
 export const SCHEME_STORAGE_KEY = 'st-scheme';
+export const SEED_STORAGE_KEY = 'st-seed';
 
 const QUERY = '(prefers-color-scheme: dark)';
 
@@ -18,16 +20,25 @@ function onSystemChange(event: MediaQueryListEvent): void {
   systemDark.value = event.matches;
 }
 
-function apply(resolved: ResolvedTheme, mode: ThemeMode, scheme: ColorSchemeId, ready: boolean): void {
+function apply(
+  resolved: ResolvedTheme,
+  mode: ThemeMode,
+  scheme: ColorSchemeId,
+  seed: string,
+  ready: boolean,
+): void {
   // 设置还没读出来时保留首帧脚本写入的值，否则会把用户上次的选择冲掉。
   if (!ready) return;
 
   const root = document.documentElement;
   root.dataset.theme = resolved;
   root.dataset.scheme = scheme;
+  // 运行时按用户种子色重新生成整套颜色角色，覆盖静态 schemes.css。
+  applySchemeTokens(seed, scheme, resolved === 'dark');
   try {
     localStorage.setItem(THEME_STORAGE_KEY, mode);
     localStorage.setItem(SCHEME_STORAGE_KEY, scheme);
+    localStorage.setItem(SEED_STORAGE_KEY, seed);
   } catch {
     /* 隐私模式下 localStorage 不可用时忽略 */
   }
@@ -43,8 +54,14 @@ export function useTheme() {
   });
 
   watch(
-    [ready, resolved, () => settings.value.theme, () => settings.value.scheme],
-    ([isReady, next, mode, scheme]) => apply(next, mode, scheme, isReady),
+    [
+      ready,
+      resolved,
+      () => settings.value.theme,
+      () => settings.value.scheme,
+      () => settings.value.seed,
+    ],
+    ([isReady, next, mode, scheme, seed]) => apply(next, mode, scheme, seed, isReady),
     { immediate: true },
   );
 

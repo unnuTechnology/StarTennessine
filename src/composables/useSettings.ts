@@ -10,7 +10,6 @@ import {
   type SortKey,
   type ThemeMode,
 } from '@/lib/types';
-
 const SETTINGS_KEY = 'settings';
 
 const settings = ref<Settings>({ ...DEFAULT_SETTINGS });
@@ -28,11 +27,16 @@ function sanitize(raw: unknown): Settings {
   const scheme = COLOR_SCHEMES.some((item) => item.id === source.scheme)
     ? (source.scheme as ColorSchemeId)
     : DEFAULT_SETTINGS.scheme;
+  const seed =
+    typeof source.seed === 'string' && /^#[\da-f]{6}$/i.test(source.seed)
+      ? source.seed.toLowerCase()
+      : DEFAULT_SETTINGS.seed;
   return {
     username: typeof source.username === 'string' ? source.username.trim() : '',
     token: typeof source.token === 'string' ? source.token : '',
     theme: THEMES.includes(source.theme as ThemeMode) ? (source.theme as ThemeMode) : DEFAULT_SETTINGS.theme,
     scheme,
+    seed,
     engine,
     sort: SORTS.includes(source.sort as SortKey) ? (source.sort as SortKey) : DEFAULT_SETTINGS.sort,
     quoteEnabled: source.quoteEnabled !== false,
