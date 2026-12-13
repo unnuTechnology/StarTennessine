@@ -96,29 +96,46 @@ export interface Settings {
   theme: ThemeMode;
   /** 调色方案：颜色由 Material 动态取色从种子色生成。 */
   scheme: ColorSchemeId;
+  /** 种子色（#rrggbb）：整套颜色角色都由 Material 动态取色据此生成。 */
+  seed: string;
   engine: SearchEngineId;
   sort: SortKey;
   quoteEnabled: boolean;
 }
 
-export type SearchEngineId = 'bing' | 'google' | 'baidu' | 'duckduckgo' | 'github';
+export type SearchEngineId =
+  | 'google'
+  | 'bing'
+  | 'baidu'
+  | 'duckduckgo'
+  | 'wikipedia'
+  | 'qiuwen';
 
 export interface SearchEngine {
   id: SearchEngineId;
   label: string;
   /** 使用 %s 占位查询词。 */
   url: string;
+  /** 没有本地图标时使用的站点 favicon。 */
+  favicon?: string;
 }
 
 export const SEARCH_ENGINES: SearchEngine[] = [
-  { id: 'bing', label: 'Bing', url: 'https://www.bing.com/search?q=%s' },
   { id: 'google', label: 'Google', url: 'https://www.google.com/search?q=%s' },
+  { id: 'bing', label: 'Bing', url: 'https://www.bing.com/search?q=%s' },
   { id: 'baidu', label: '百度', url: 'https://www.baidu.com/s?wd=%s' },
   { id: 'duckduckgo', label: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=%s' },
   {
-    id: 'github',
-    label: 'GitHub',
-    url: 'https://github.com/search?q=%s&type=repositories',
+    id: 'wikipedia',
+    label: 'Wikipedia',
+    url: 'https://zh.wikipedia.org/w/index.php?search=%s',
+    favicon: 'https://zh.wikipedia.org/favicon.ico',
+  },
+  {
+    id: 'qiuwen',
+    label: '求闻百科',
+    url: 'https://qiuwenbaike.cn/index.php?search=%s',
+    favicon: 'https://qiuwenbaike.cn/favicon.ico',
   },
 ];
 
@@ -133,11 +150,30 @@ export const DEFAULT_SEARCH_ENGINE: SearchEngine = {
   url: 'https://www.bing.com/search?q=%s',
 };
 
+/** 可选种子色：Material 动态取色据此生成整套配色。 */
+export const DEFAULT_SEED = '#725c0c';
+
+export interface SeedColor {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export const SEED_COLORS: SeedColor[] = [
+  { id: 'amber', label: '琥珀', value: '#725c0c' },
+  { id: 'teal', label: '青碧', value: '#00695c' },
+  { id: 'indigo', label: '靛蓝', value: '#1a237e' },
+  { id: 'rose', label: '蔷薇', value: '#ad1457' },
+  { id: 'lime', label: '青柠', value: '#558b2f' },
+  { id: 'violet', label: '紫罗兰', value: '#6a1b9a' },
+];
+
 export const DEFAULT_SETTINGS: Settings = {
   username: '',
   token: '',
   theme: 'system',
   scheme: 'fruit-salad',
+  seed: DEFAULT_SEED,
   engine: DEFAULT_SEARCH_ENGINE.id,
   sort: 'starred',
   quoteEnabled: true,

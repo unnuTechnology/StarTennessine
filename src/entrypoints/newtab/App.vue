@@ -13,7 +13,7 @@ import { useTheme } from '@/composables/useTheme';
 import { clearLocalData } from '@/lib/db';
 import { formatDateTime, formatRelativeTime } from '@/lib/format';
 import { iconMarkup } from '@/lib/icons';
-import { getSearchEngine, type SearchEngineId, type SortKey } from '@/lib/types';
+import { getSearchEngine, type SortKey } from '@/lib/types';
 
 const { settings, load, update } = useSettings();
 const { resolved, toggle } = useTheme();
@@ -36,13 +36,6 @@ const AUTO_SYNC_AFTER_MS = 6 * 60 * 60 * 1000;
 
 const configured = computed(() => settings.value.username.trim().length > 0);
 const hasToken = computed(() => settings.value.token.trim().length > 0);
-
-const engine = computed<SearchEngineId>({
-  get: () => settings.value.engine,
-  set: (value) => {
-    void update({ engine: value });
-  },
-});
 
 const sort = computed<SortKey>({
   get: () => settings.value.sort,
@@ -144,7 +137,7 @@ onMounted(async () => {
       <main class="page__content">
         <header class="hero">
           <Hitokoto v-if="settings.quoteEnabled" />
-          <SearchBar v-model:engine="engine" @search="searchWeb" />
+          <SearchBar :engine="settings.engine" @search="searchWeb" />
         </header>
 
         <div class="workspace">

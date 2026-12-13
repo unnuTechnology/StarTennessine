@@ -17,6 +17,8 @@
  * 本地静态 SVG 文件，不接收任何用户输入，也不拼接触发运行时数据。
  */
 
+import { SEARCH_ENGINES } from '@/lib/types';
+
 /**
  * 一次性、eager 地把所有 SVG 以原始字符串导入，构建产物里是静态字符串常量。
  * 键形如 `../assets/icons/rounded-search.svg`。
@@ -151,7 +153,13 @@ for (const [path, raw] of Object.entries(engineModules)) {
   ENGINE_ICONS[id] = normalizeSvg(raw.replace(/<title>[\s\S]*?<\/title>/gi, ''));
 }
 
-/** 取搜索引擎图标的 SVG 标记字符串；没有对应图标时返回空字符串。 */
+/** 取搜索引擎图标的 SVG 标记字符串；没有本地图标时回退到站点 favicon。 */
 export function engineIconMarkup(id: string): string {
-  return ENGINE_ICONS[id] ?? '';
+  const local = ENGINE_ICONS[id];
+  if (local) return local;
+
+  const favicon = SEARCH_ENGINES.find((engine) => engine.id === id)?.favicon;
+  if (!favicon) return '';
+  // 站点 favicon 直接以 <img> 交给 material 组件的 icon 插槽（innerHTML）。
+  return `<img src="${favicon}" alt="" width="24" height="24" style="width:24px;height:24px;object-fit:contain;border-radius:4px" />`;
 }
