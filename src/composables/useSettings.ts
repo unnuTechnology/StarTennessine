@@ -1,8 +1,10 @@
 import { ref } from 'vue';
 import { browser } from 'wxt/browser';
 import {
+  COLOR_SCHEMES,
   DEFAULT_SETTINGS,
   SEARCH_ENGINES,
+  type ColorSchemeId,
   type SearchEngineId,
   type Settings,
   type SortKey,
@@ -23,10 +25,14 @@ function sanitize(raw: unknown): Settings {
   const engine = SEARCH_ENGINES.some((item) => item.id === source.engine)
     ? (source.engine as SearchEngineId)
     : DEFAULT_SETTINGS.engine;
+  const scheme = COLOR_SCHEMES.some((item) => item.id === source.scheme)
+    ? (source.scheme as ColorSchemeId)
+    : DEFAULT_SETTINGS.scheme;
   return {
     username: typeof source.username === 'string' ? source.username.trim() : '',
     token: typeof source.token === 'string' ? source.token : '',
     theme: THEMES.includes(source.theme as ThemeMode) ? (source.theme as ThemeMode) : DEFAULT_SETTINGS.theme,
+    scheme,
     engine,
     sort: SORTS.includes(source.sort as SortKey) ? (source.sort as SortKey) : DEFAULT_SETTINGS.sort,
     quoteEnabled: source.quoteEnabled !== false,

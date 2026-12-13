@@ -6,7 +6,8 @@ export interface Quote {
   from: string;
 }
 
-const ENDPOINT = 'https://v1.hitokoto.cn/?c=d&c=i&c=k&c=l&encode=json';
+// 仅取「诗词」分类（c=i），替换原先的默认混合分类。
+const ENDPOINT = 'https://v1.hitokoto.cn/?c=i&encode=json';
 const TIMEOUT_MS = 6000;
 
 function pickFallback(previous?: string): Quote {

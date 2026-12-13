@@ -62,6 +62,30 @@ export interface SyncStateRecord {
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
+/** Material 动态取色的调色方案（与 scripts/generate-theme.mjs 中的列表一致）。 */
+export type ColorSchemeId =
+  | 'fruit-salad'
+  | 'tonal-spot'
+  | 'neutral'
+  | 'vibrant'
+  | 'expressive'
+  | 'fidelity'
+  | 'content'
+  | 'monochrome'
+  | 'rainbow';
+
+export const COLOR_SCHEMES: { id: ColorSchemeId; label: string }[] = [
+  { id: 'fruit-salad', label: 'Fruit Salad' },
+  { id: 'tonal-spot', label: 'Tonal Spot' },
+  { id: 'neutral', label: 'Neutral' },
+  { id: 'vibrant', label: 'Vibrant' },
+  { id: 'expressive', label: 'Expressive' },
+  { id: 'fidelity', label: 'Fidelity' },
+  { id: 'content', label: 'Content' },
+  { id: 'monochrome', label: 'Monochrome' },
+  { id: 'rainbow', label: 'Rainbow' },
+];
+
 export type SortKey = 'starred' | 'stars' | 'updated';
 
 export interface Settings {
@@ -70,6 +94,8 @@ export interface Settings {
   /** GitHub Personal Access Token；GraphQL 必需，留空则回退到匿名 REST。 */
   token: string;
   theme: ThemeMode;
+  /** 调色方案：颜色由 Material 动态取色从种子色生成。 */
+  scheme: ColorSchemeId;
   engine: SearchEngineId;
   sort: SortKey;
   quoteEnabled: boolean;
@@ -111,6 +137,7 @@ export const DEFAULT_SETTINGS: Settings = {
   username: '',
   token: '',
   theme: 'system',
+  scheme: 'fruit-salad',
   engine: DEFAULT_SEARCH_ENGINE.id,
   sort: 'starred',
   quoteEnabled: true,
