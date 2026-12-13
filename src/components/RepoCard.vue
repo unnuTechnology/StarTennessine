@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
 
 <template>
   <a class="repo-card" :href="repo.url" target="_blank" rel="noopener noreferrer">
-    <MCard variant="outlined" class="repo-card__card">
+    <MCard variant="elevated" class="repo-card__card">
       <template #avatar>
         <span class="repo-card__avatar">
           <!-- 头像直接用 GitHub 的 avatar 服务；失败时回退为首字母圆标 -->
@@ -160,11 +160,6 @@ onBeforeUnmount(() => {
   display: flex;
   color: inherit;
   border-radius: var(--md-sys-shape-corner-medium);
-  transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized);
-}
-
-.repo-card:hover {
-  transform: translateY(-3px);
 }
 
 .repo-card:focus-visible {
@@ -175,14 +170,14 @@ onBeforeUnmount(() => {
 .repo-card__card {
   flex: 1 1 auto;
   min-width: 0;
-  background-color: var(--mtrl-sys-color-surface);
+  /* 容器与阴影交给 MCard 的 elevated（elevation 1）；hover 抬到 M3E elevation 2。 */
   transition: box-shadow var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized);
 }
 
 .repo-card:hover .repo-card__card {
   box-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.16),
-    0 12px 24px rgba(0, 0, 0, 0.14);
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 2px 6px 2px rgba(0, 0, 0, 0.15);
 }
 
 /* 标题区默认是 title-large，仓库名在卡片里用 title-medium */
