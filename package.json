@@ -12,17 +12,20 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "vue-tsc --noEmit",
-    "theme:generate": "esbuild scripts/generate-theme.mjs --bundle --format=esm --platform=node --outfile=node_modules/.cache/theme-bundle.mjs --log-level=error && node node_modules/.cache/theme-bundle.mjs",
+    "theme:generate": "node scripts/generate-theme.mjs",
     "verify:github": "node scripts/verify-github.mjs",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
     "dexie": "^4.4.7",
+    "material": "^3.18.0",
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/noto-serif-sc": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.0",
-    "@fontsource/roboto": "^5.3.0",
     "@material/material-color-utilities": "0.4.0",
     "@vue/tsconfig": "^0.9.1",
     "@wxt-dev/module-vue": "^1.0.3",

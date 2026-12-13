@@ -18,7 +18,9 @@ export default defineConfig({
             gecko: {
               id: 'startennessine@unnu.technology',
               strict_min_version: '115.0',
-              data_collection_permissions: { required: ['none'] },
+              // AMO 要求新扩展如实声明数据传输：用户填写的 GitHub Token 会
+              // 通过 Authorization 头发送到 api.github.com，属于认证信息。
+              data_collection_permissions: { required: ['authenticationInfo'] },
             },
           },
         }

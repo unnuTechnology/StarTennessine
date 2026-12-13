@@ -11,14 +11,23 @@ importers:
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
+      material:
+        specifier: ^3.18.0
+        version: 3.18.0(vue@3.5.47(typescript@5.9.3))
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
     devDependencies:
+      '@fontsource-variable/google-sans-flex':
+        specifier: ^5.3.5
+        version: 5.3.5
+      '@fontsource-variable/noto-sans-sc':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/noto-serif-sc':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@fontsource/jetbrains-mono':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource/roboto':
         specifier: ^5.3.0
         version: 5.3.0
       '@material/material-color-utilities':
@@ -234,11 +243,17 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource-variable/google-sans-flex@5.3.5':
+    resolution: {integrity: sha512-M+OUgwQEUT/v24G9hBqaBH0VmGjCiKZA7ecv3lMoaVXf4QXk7fjoIPmkIdWyascy/mGNCGeyAm7zqoPdzcxPIg==}
+
+  '@fontsource-variable/noto-sans-sc@5.3.2':
+    resolution: {integrity: sha512-mb8U97YKhpQdxfVJMRQr0jVWtP5yXObNSHzKTQ4NzwOd/A20pi0cOl1UFX1ZffqQ+HkBu/WplAZtMN/yjh4P8A==}
+
+  '@fontsource-variable/noto-serif-sc@5.3.2':
+    resolution: {integrity: sha512-lyLl4QZBve6DaVWpw6kyynjzpZibuStPnBZ8ZTS7DzayI0gTChcFk9LTI3X+ptfELSfHaSd5LMeGUsLZ+kZGIA==}
+
   '@fontsource/jetbrains-mono@5.3.0':
     resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
-
-  '@fontsource/roboto@5.3.0':
-    resolution: {integrity: sha512-BapRJOWYP+LZ21zp+wBQjfpPYKRoxc4LspJ/RLuI+HSMBD5u/X4O+ESDrSvEqDSy0rAl7GwBJ+09mdc16cVQ1Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -794,6 +809,23 @@ packages:
     resolution: {integrity: sha512-1DiZmDHPXMBgMRjeUtHy1q1VYmeJscHxhIAexX9z/zjRMP80+0ETuPfssi8z+kMY4DwUgsKuHqpjxgmeA9gBNA==}
     engines: {node: '>=18'}
 
+  material@3.18.0:
+    resolution: {integrity: sha512-Dym86n57DQHOKhkqJ6AINI4tDE6HeQ4YZKVMRDHlzQXiZU+kqbqT/7OEHJbNHUFQ4P5N1X5guPbpZJj1v/tv/Q==}
+    peerDependencies:
+      react: '>=18'
+      solid-js: '>=1.8 <2'
+      svelte: '>=5'
+      vue: '>=3.4.20'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      solid-js:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+
   mlly@1.8.2:
     resolution: {integrity: sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==}
 
@@ -1200,9 +1232,13 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/jetbrains-mono@5.3.0': {}
+  '@fontsource-variable/google-sans-flex@5.3.5': {}
 
-  '@fontsource/roboto@5.3.0': {}
+  '@fontsource-variable/noto-sans-sc@5.3.2': {}
+
+  '@fontsource-variable/noto-serif-sc@5.3.2': {}
+
+  '@fontsource/jetbrains-mono@5.3.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -1696,6 +1732,10 @@ snapshots:
       source-map-js: 1.3.0
 
   many-keys-map@3.0.3: {}
+
+  material@3.18.0(vue@3.5.47(typescript@5.9.3)):
+    optionalDependencies:
+      vue: 3.5.47(typescript@5.9.3)
 
   mlly@1.8.2:
     dependencies:
