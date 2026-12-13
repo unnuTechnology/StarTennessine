@@ -369,8 +369,10 @@ onBeforeUnmount(() => {
 
 .banner::part(card) {
   border-color: transparent;
-  background-color: var(--mtrl-sys-color-secondary-container);
-  color: var(--mtrl-sys-color-on-secondary-container);
+  /* 中性 surface-container-low：既符合 M3E 对“状态卡片/中性容器”用色的规范，
+     也不会和同色 secondary-container 的波浪进度条轨道融在一起。 */
+  background-color: var(--mtrl-sys-color-surface-container-low);
+  color: var(--mtrl-sys-color-on-surface);
 }
 
 .banner--error::part(card) {
