@@ -1,8 +1,22 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+  MButton,
+  MCard,
+  MIconButton,
+  MLoadingIndicator,
+  MMenu,
+  MMenuItem,
+  MProgress,
+  MSelect,
+  MSelectOption,
+  MTextField,
+} from 'material/vue';
 import AppIcon from '@/components/AppIcon.vue';
 import RepoCard from '@/components/RepoCard.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { formatDateTime, formatRelativeTime, splitKeywords } from '@/lib/format';
+import { iconMarkup } from '@/lib/icons';
 import type { SyncMode, SyncProgress } from '@/lib/sync';
 import type { SortKey, StarList, StarredRepo, SyncSource } from '@/lib/types';
 
@@ -36,6 +50,15 @@ const query = ref('');
 const visibleCount = ref(PAGE_SIZE);
 const sentinel = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
+
+const searchIcon = iconMarkup('search');
+const closeIcon = iconMarkup('close');
+const syncIcon = iconMarkup('sync');
+const sortIcon = iconMarkup('sort');
+
+/** 窄屏下把搜索与排序收成两个图标按钮，按下再展开。 */
+const compact = useMediaQuery('(max-width: 720px)');
+const mobileSearchOpen = ref(false);
 
 const keywords = computed(() => splitKeywords(query.value));
 
@@ -85,8 +108,6 @@ const progressPercent = computed(() => {
   return Math.min(100, Math.round((current.fetched / current.total) * 100));
 });
 
-const skeletonCount = 6;
-
 watch([query, () => props.activeList, () => props.sort, () => props.repos], () => {
   visibleCount.value = PAGE_SIZE;
 });
@@ -98,6 +119,17 @@ function loadMore(): void {
 function clearFilters(): void {
   query.value = '';
   if (props.activeList !== 'all') emit('update:activeList', 'all');
+}
+
+function toggleMobileSearch(): void {
+  mobileSearchOpen.value = !mobileSearchOpen.value;
+}
+
+function onSortChange(event: CustomEvent<{ value: string | null }>): void {
+  const value = event.detail.value;
+  if (value === 'starred' || value === 'stars' || value === 'updated') {
+    emit('update:sort', value);
+  }
 }
 
 onMounted(() => {
@@ -131,88 +163,110 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="starlist__controls">
-        <label class="field">
-          <AppIcon name="search" :size="20" />
-          <input
-            v-model="query"
-            type="search"
-            placeholder="搜索仓库、作者、语言……"
-            aria-label="在 Star 仓库中搜索"
-            spellcheck="false"
+        <template v-if="compact">
+          <MIconButton
+            id="starlist-search"
+            class="starlist__search-button"
+            variant="tonal"
+            size="m"
+            :icon="mobileSearchOpen ? closeIcon : searchIcon"
+            :aria-label="mobileSearchOpen ? '收起搜索' : '搜索仓库'"
+            :aria-expanded="mobileSearchOpen"
+            @click="toggleMobileSearch"
           />
-          <button
-            v-if="query"
-            type="button"
-            class="field__clear"
-            aria-label="清除搜索"
-            @click="query = ''"
-          >
-            <AppIcon name="close" :size="18" />
-          </button>
-        </label>
-
-        <label class="field field--select">
-          <AppIcon name="sort" :size="20" />
-          <select
-            :value="sort"
+          <MIconButton
+            id="starlist-sort"
+            class="starlist__sort-button"
+            variant="tonal"
+            size="m"
+            :icon="sortIcon"
             aria-label="排序方式"
-            @change="emit('update:sort', ($event.target as HTMLSelectElement).value as SortKey)"
+          />
+          <MMenu default-anchor="starlist-sort" position="bottom-end" @select="onSortChange">
+            <MMenuItem value="starred" label="按 Star 时间" />
+            <MMenuItem value="stars" label="按 Star 数" />
+            <MMenuItem value="updated" label="按最近更新" />
+          </MMenu>
+          <MTextField
+            v-if="mobileSearchOpen"
+            v-model="query"
+            class="starlist__search"
+            variant="outlined"
+            type="search"
+            label="搜索仓库、作者、语言……"
+            :leading-icon="searchIcon"
+            :trailing-icon="query ? closeIcon : undefined"
+            trailing-icon-label="清除搜索"
+            autocomplete="off"
+            @trailing="query = ''"
+          />
+        </template>
+
+        <template v-else>
+          <MTextField
+            v-model="query"
+            class="starlist__search"
+            variant="outlined"
+            type="search"
+            label="搜索仓库、作者、语言……"
+            :leading-icon="searchIcon"
+            :trailing-icon="query ? closeIcon : undefined"
+            trailing-icon-label="清除搜索"
+            autocomplete="off"
+            @trailing="query = ''"
+          />
+
+          <MSelect
+            class="starlist__sort"
+            :model-value="sort"
+            variant="outlined"
+            label="排序方式"
+            @change="onSortChange"
           >
-            <option value="starred">按 Star 时间</option>
-            <option value="stars">按 Star 数</option>
-            <option value="updated">按最近更新</option>
-          </select>
-        </label>
+            <MSelectOption value="starred" label="按 Star 时间" />
+            <MSelectOption value="stars" label="按 Star 数" />
+            <MSelectOption value="updated" label="按最近更新" />
+          </MSelect>
+        </template>
       </div>
     </header>
 
-    <div v-if="syncing" class="banner" role="status" aria-live="polite">
+    <MCard v-if="syncing" class="banner" variant="outlined" role="status" aria-live="polite">
       <div class="banner__row">
         <AppIcon name="sync" :size="20" class="is-spinning" />
         <span class="banner__text">{{ syncMessage }}</span>
-        <button type="button" class="banner__action" @click="emit('cancel')">取消</button>
+        <MButton variant="text" size="s" @click="emit('cancel')">取消</MButton>
       </div>
-      <div v-if="progressPercent !== null" class="banner__track">
-        <div class="banner__bar" :style="{ width: `${progressPercent}%` }"></div>
-      </div>
-    </div>
+      <MProgress
+        shape="wavy"
+        :value="progressPercent ?? undefined"
+        :indeterminate="progressPercent === null"
+        aria-label="同步进度"
+      />
+    </MCard>
 
-    <div v-else-if="error" class="banner banner--error" role="alert">
+    <MCard v-else-if="error" class="banner banner--error" variant="outlined" role="alert">
       <div class="banner__row">
         <AppIcon name="error" :size="20" />
         <span class="banner__text">{{ error }}</span>
-        <button type="button" class="banner__action" @click="emit('sync', 'full')">重试</button>
-        <button type="button" class="banner__action" @click="emit('open-settings')">设置</button>
+        <MButton variant="text" size="s" @click="emit('sync', 'full')">重试</MButton>
+        <MButton variant="text" size="s" @click="emit('open-settings')">设置</MButton>
       </div>
+    </MCard>
+
+    <div v-if="loading && !repos.length" class="starlist__loading">
+      <MLoadingIndicator contained :size="72" aria-label="正在读取本地 Star 数据" />
+      <p>正在读取本地数据……</p>
     </div>
 
-    <div v-if="loading && !repos.length" class="grid" aria-hidden="true">
-      <div v-for="index in skeletonCount" :key="index" class="skeleton-card">
-        <div class="skeleton-card__header">
-          <span class="st-skeleton skeleton-card__avatar"></span>
-          <span class="skeleton-card__lines">
-            <span class="st-skeleton skeleton-card__line skeleton-card__line--wide"></span>
-            <span class="st-skeleton skeleton-card__line"></span>
-          </span>
-        </div>
-        <div class="st-skeleton skeleton-card__media"></div>
-        <div class="skeleton-card__body">
-          <span class="st-skeleton skeleton-card__line skeleton-card__line--wide"></span>
-          <span class="st-skeleton skeleton-card__chips"></span>
-        </div>
-      </div>
-    </div>
-
-    <div v-else-if="!configured" class="empty">
+    <MCard v-else-if="!configured" class="empty" variant="outlined">
       <AppIcon name="person" :size="40" />
       <h3>先指定一个 GitHub 账号</h3>
       <p>在设置中填写用户名，星鿬会把该账号的 Star 仓库同步到本地并展示在这里。</p>
-      <button type="button" class="button button--filled" @click="emit('open-settings')">
-        打开设置
-      </button>
-    </div>
+      <MButton variant="filled" size="m" @click="emit('open-settings')">打开设置</MButton>
+    </MCard>
 
-    <div v-else-if="!repos.length" class="empty">
+    <MCard v-else-if="!repos.length" class="empty" variant="outlined">
       <AppIcon name="cloud-download" :size="40" />
       <h3>本地还没有 Star 数据</h3>
       <p>
@@ -222,18 +276,23 @@ onBeforeUnmount(() => {
         </template>
         。
       </p>
-      <button type="button" class="button button--filled" :disabled="syncing" @click="emit('sync', 'full')">
-        <AppIcon name="sync" :size="20" />
-        <span>开始同步</span>
-      </button>
-    </div>
+      <MButton
+        variant="filled"
+        size="m"
+        :icon="syncIcon"
+        :disabled="syncing"
+        @click="emit('sync', 'full')"
+      >
+        开始同步
+      </MButton>
+    </MCard>
 
-    <div v-else-if="!filtered.length" class="empty">
+    <MCard v-else-if="!filtered.length" class="empty" variant="outlined">
       <AppIcon name="search-off" :size="40" />
       <h3>没有匹配的仓库</h3>
       <p>当前列表或关键词下没有找到结果，可以换个关键词或切回「全部 Star」。</p>
-      <button type="button" class="button button--tonal" @click="clearFilters">清除筛选</button>
-    </div>
+      <MButton variant="tonal" size="m" @click="clearFilters">清除筛选</MButton>
+    </MCard>
 
     <template v-else>
       <div class="grid">
@@ -241,9 +300,9 @@ onBeforeUnmount(() => {
       </div>
       <div ref="sentinel" class="grid__sentinel" aria-hidden="true"></div>
       <p v-if="hasMore" class="starlist__more">
-        <button type="button" class="button button--text" @click="loadMore">
+        <MButton variant="text" size="m" @click="loadMore">
           继续加载（剩余 {{ filtered.length - visible.length }} 个）
-        </button>
+        </MButton>
       </p>
       <p v-else-if="repos.length" class="starlist__end">
         已展示全部 {{ filtered.length }} 个仓库
@@ -273,14 +332,14 @@ onBeforeUnmount(() => {
   font-size: var(--md-sys-typescale-title-large-size);
   font-weight: 500;
   line-height: var(--md-sys-typescale-title-large-line-height);
-  color: var(--md-sys-color-on-surface);
+  color: var(--mtrl-sys-color-on-surface);
 }
 
 .starlist__meta {
   margin-top: 2px;
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--mtrl-sys-color-on-surface-variant);
 }
 
 .starlist__controls {
@@ -289,89 +348,45 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 
-.field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  min-width: 240px;
-  padding: 0 16px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-on-surface-variant);
-  transition: border-color var(--md-sys-motion-duration-short)
-    var(--md-sys-motion-easing-emphasized);
+.starlist__search {
+  flex: 1 1 280px;
+  max-width: 420px;
 }
 
-.field:focus-within {
-  border-color: var(--md-sys-color-primary);
-  color: var(--md-sys-color-primary);
+.starlist__sort {
+  flex: 0 0 auto;
+  min-width: 200px;
 }
 
-.field input,
-.field select {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--md-sys-color-on-surface);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-/* 隐藏浏览器原生的清除按钮，统一使用自定义的清除按钮 */
-.field input::-webkit-search-cancel-button,
-.field input::-webkit-search-decoration {
-  appearance: none;
-  display: none;
-}
-
-.field input::placeholder {
-  color: var(--md-sys-color-on-surface-variant);
-  opacity: 0.8;
-}
-
-.field__clear {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--md-sys-shape-corner-full);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.field--select {
-  min-width: 0;
-}
-
-.field--select select {
-  cursor: pointer;
-  appearance: none;
-  padding-right: 4px;
+.starlist__search-button,
+.starlist__sort-button {
+  flex: 0 0 auto;
 }
 
 .banner {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   margin-bottom: 20px;
-  padding: 12px 16px;
-  border-radius: var(--md-sys-shape-corner-large);
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
 }
 
-.banner--error {
-  background-color: var(--md-sys-color-error-container);
-  color: var(--md-sys-color-on-error-container);
+.banner::part(card) {
+  border-color: transparent;
+  background-color: var(--mtrl-sys-color-secondary-container);
+  color: var(--mtrl-sys-color-on-secondary-container);
+}
+
+.banner--error::part(card) {
+  background-color: var(--mtrl-sys-color-error-container);
+  color: var(--mtrl-sys-color-on-error-container);
 }
 
 .banner__row {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-bottom: 10px;
+}
+
+.banner__row > :deep(.app-icon) {
+  flex: none;
 }
 
 .banner__text {
@@ -381,121 +396,46 @@ onBeforeUnmount(() => {
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.banner__action {
-  flex: none;
-  padding: 6px 12px;
-  border-radius: var(--md-sys-shape-corner-full);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: 500;
-  color: inherit;
-}
-
-.banner__action:hover {
-  background-color: color-mix(in srgb, currentColor 12%, transparent);
-}
-
-.banner__track {
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--md-sys-shape-corner-full);
-  background-color: color-mix(in srgb, currentColor 20%, transparent);
-}
-
-.banner__bar {
-  height: 100%;
-  border-radius: inherit;
-  background-color: currentColor;
-  transition: width var(--md-sys-motion-duration-medium)
-    var(--md-sys-motion-easing-emphasized);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+.starlist__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 16px;
+  padding: 72px 24px;
+  color: var(--mtrl-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+/* 瀑布流：各列高度独立，卡片不再按行对齐 */
+.grid {
+  column-width: 280px;
+  column-gap: 16px;
+}
+
+.grid > * {
+  break-inside: avoid;
+  margin-bottom: 16px;
 }
 
 .grid__sentinel {
   height: 1px;
 }
 
-.skeleton-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--st-card-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--st-card-bg);
-}
-
-.skeleton-card__header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 72px;
-  padding: 12px 16px;
-}
-
-.skeleton-card__avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--md-sys-shape-corner-full);
-}
-
-.skeleton-card__lines {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.skeleton-card__line {
-  display: block;
-  height: 12px;
-  border-radius: 6px;
-  width: 45%;
-}
-
-.skeleton-card__line--wide {
-  width: 75%;
-  height: 14px;
-}
-
-.skeleton-card__media {
-  height: 188px;
-}
-
-.skeleton-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-}
-
-.skeleton-card__chips {
-  display: block;
-  width: 60%;
-  height: 32px;
-  border-radius: var(--md-sys-shape-corner-small);
-}
-
-.empty {
+.empty::part(content) {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
   padding: 56px 24px;
-  border: 1px dashed var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-search);
-  background-color: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--mtrl-sys-color-on-surface-variant);
   text-align: center;
 }
 
 .empty h3 {
   font-size: var(--md-sys-typescale-title-large-size);
   font-weight: 500;
-  color: var(--md-sys-color-on-surface);
+  color: var(--mtrl-sys-color-on-surface);
 }
 
 .empty p {
@@ -504,48 +444,16 @@ onBeforeUnmount(() => {
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-  margin-top: 8px;
-  padding: 0 24px;
-  border-radius: var(--md-sys-shape-corner-full);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: 500;
-  letter-spacing: 0.1px;
-}
-
-.button--filled {
-  background-color: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-}
-
-.button--tonal {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-}
-
-.button--text {
-  color: var(--md-sys-color-primary);
-}
-
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.empty :deep(.app-icon) {
+  color: var(--mtrl-sys-color-outline);
 }
 
 .starlist__more,
 .starlist__end {
   margin-top: 20px;
   font-size: var(--md-sys-typescale-body-medium-size);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--mtrl-sys-color-on-surface-variant);
   text-align: center;
-}
-
-.starlist__more .button {
-  margin-top: 0;
 }
 
 :deep(.is-spinning) {
@@ -565,12 +473,12 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 720px) {
-  .field {
+  .starlist__search {
     flex: 1 1 100%;
-    min-width: 0;
+    max-width: none;
   }
 
-  .field--select {
+  .starlist__sort {
     flex: 1 1 auto;
   }
 }

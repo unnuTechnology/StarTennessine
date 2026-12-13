@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { MCard } from 'material/vue';
 import AppIcon from '@/components/AppIcon.vue';
 import { formatCount, formatDateTime, formatRelativeTime, highlightSegments } from '@/lib/format';
+import { getSocialPreviewUrl } from '@/lib/preview';
 import type { StarredRepo } from '@/lib/types';
 
 const props = defineProps<{
@@ -16,22 +18,30 @@ const shouldLoadImage = ref(false);
 const mediaEl = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
 
-watch(
-  () => props.repo.openGraphImageUrl,
-  () => {
-    imageFailed.value = false;
-    shouldLoadImage.value = false;
-  },
+/** 仓库自己的社交媒体预览图；没有预览时为 null，卡片不显示 Banner。 */
+const previewUrl = computed(() => getSocialPreviewUrl(props.repo));
+/** 图片加载失败同样视为没有可用预览。 */
+const showBanner = computed(() => previewUrl.value !== null && !imageFailed.value);
+const showImage = computed(() => showBanner.value && shouldLoadImage.value);
+
+const monogram = computed(() => (props.repo.owner[0] ?? '?').toUpperCase());
+const nameSegments = computed(() => highlightSegments(props.repo.name, props.query ?? ''));
+const descSegments = computed(() =>
+  highlightSegments(props.repo.description ?? '', props.query ?? ''),
 );
 
-// 预览图来自 GitHub 的 OpenGraph 服务，一次请求过多会触发 429。
-// 仅在卡片接近视口时才真正加载图片，其余保持占位图形。
-onMounted(() => {
-  if (!props.repo.openGraphImageUrl) return;
+// 预览图来自 GitHub 的图片服务，一次请求过多会触发 429。
+// 仅在卡片接近视口时才真正加载图片。
+function observeMedia(): void {
+  observer?.disconnect();
+  observer = null;
+  if (!previewUrl.value) return;
+
   if (typeof IntersectionObserver === 'undefined') {
     shouldLoadImage.value = true;
     return;
   }
+
   observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -42,287 +52,267 @@ onMounted(() => {
     { rootMargin: '200px 0px' },
   );
   if (mediaEl.value) observer.observe(mediaEl.value);
+}
+
+onMounted(observeMedia);
+
+watch(previewUrl, async () => {
+  imageFailed.value = false;
+  shouldLoadImage.value = false;
+  await nextTick();
+  observeMedia();
 });
 
 onBeforeUnmount(() => {
   observer?.disconnect();
   observer = null;
 });
-
-const showImage = computed(
-  () => Boolean(props.repo.openGraphImageUrl) && shouldLoadImage.value && !imageFailed.value,
-);
-const monogram = computed(() => (props.repo.owner[0] ?? '?').toUpperCase());
-const nameSegments = computed(() => highlightSegments(props.repo.name, props.query ?? ''));
-const descSegments = computed(() =>
-  highlightSegments(props.repo.description ?? '', props.query ?? ''),
-);
 </script>
 
 <template>
-  <a class="card" :href="repo.url" target="_blank" rel="noopener noreferrer">
-    <header class="card__header">
-      <span class="card__avatar">
-        <!-- 头像直接用 GitHub 的 avatar 服务；失败时回退为首字母圆标 -->
-        <img
-          v-if="!avatarFailed"
-          :src="repo.ownerAvatarUrl"
-          alt=""
-          loading="lazy"
-          decoding="async"
-          referrerpolicy="no-referrer"
-          @error="avatarFailed = true"
-        />
-        <span v-else class="card__monogram">{{ monogram }}</span>
-      </span>
-      <span class="card__titles">
-        <span class="card__name">
+  <a class="repo-card" :href="repo.url" target="_blank" rel="noopener noreferrer">
+    <MCard variant="outlined" class="repo-card__card">
+      <template #avatar>
+        <span class="repo-card__avatar">
+          <!-- 头像直接用 GitHub 的 avatar 服务；失败时回退为首字母圆标 -->
+          <img
+            v-if="!avatarFailed"
+            :src="repo.ownerAvatarUrl"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            @error="avatarFailed = true"
+          />
+          <span v-else class="repo-card__monogram">{{ monogram }}</span>
+        </span>
+      </template>
+
+      <template #headline>
+        <span class="repo-card__name">
           <template v-for="(segment, index) in nameSegments" :key="index">
             <mark v-if="segment.match">{{ segment.text }}</mark>
             <template v-else>{{ segment.text }}</template>
           </template>
         </span>
-        <span class="card__owner">
+      </template>
+
+      <template #subhead>
+        <span class="repo-card__owner">
           {{ repo.owner }}
-          <span v-if="repo.language" class="card__lang">
-            <i :style="{ backgroundColor: repo.languageColor || 'var(--md-sys-color-outline)' }"></i>
+          <span v-if="repo.language" class="repo-card__lang">
+            <i :style="{ backgroundColor: repo.languageColor || 'var(--mtrl-sys-color-outline)' }"></i>
             {{ repo.language }}
           </span>
         </span>
-      </span>
-      <span v-if="repo.isArchived" class="card__badge" title="已归档" aria-label="已归档">
-        <AppIcon name="archive" :size="18" />
-      </span>
-      <span v-else-if="repo.isPrivate" class="card__badge" title="私有仓库" aria-label="私有仓库">
-        <AppIcon name="lock" :size="18" />
-      </span>
-    </header>
+      </template>
 
-    <div ref="mediaEl" class="card__media">
-      <img
-        v-if="showImage"
-        :src="repo.openGraphImageUrl ?? undefined"
-        alt=""
-        loading="lazy"
-        decoding="async"
-        @error="imageFailed = true"
-      />
-      <svg v-else class="card__placeholder" viewBox="0 0 160 120" aria-hidden="true">
-        <path
-          d="M74 18c5-7 15-6 18 3l10 24c3 8-3 17-11 17H69c-9 0-15-10-11-18l16-26z"
-          fill="currentColor"
+      <template v-if="repo.isArchived || repo.isPrivate" #header-action>
+        <AppIcon
+          class="repo-card__badge"
+          :name="repo.isArchived ? 'archive' : 'lock'"
+          :size="18"
+          :title="repo.isArchived ? '已归档' : '私有仓库'"
         />
-        <path
-          d="M46 62l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2 5-10z"
-          fill="currentColor"
-        />
-        <rect x="82" y="64" width="34" height="32" rx="7" fill="currentColor" />
-      </svg>
-    </div>
+      </template>
 
-    <div class="card__body">
-      <p class="card__desc">
+      <!-- 只有仓库真的设置了社交媒体预览时才显示 Banner -->
+      <template v-if="showBanner" #media>
+        <div ref="mediaEl" class="repo-card__media">
+          <img
+            v-if="showImage"
+            class="mtrl-card__media-img"
+            :src="previewUrl ?? undefined"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            @error="imageFailed = true"
+          />
+        </div>
+      </template>
+
+      <p class="repo-card__desc">
         <template v-if="repo.description">
           <template v-for="(segment, index) in descSegments" :key="index">
             <mark v-if="segment.match">{{ segment.text }}</mark>
             <template v-else>{{ segment.text }}</template>
           </template>
         </template>
-        <span v-else class="card__desc-empty">暂无描述</span>
+        <span v-else class="repo-card__desc-empty">暂无描述</span>
       </p>
-      <div class="card__chips">
-        <span class="chip" :title="`${repo.stargazerCount} 个 Star`">
+
+      <div class="repo-card__meta">
+        <span class="repo-card__stat" :title="`${repo.stargazerCount} 个 Star`">
           <AppIcon name="star" :filled="true" :size="18" />
           <span>{{ formatCount(repo.stargazerCount) }}</span>
         </span>
-        <span class="chip" :title="`Star 于 ${formatDateTime(repo.starredAt)}`">
+        <span class="repo-card__stat" :title="`Star 于 ${formatDateTime(repo.starredAt)}`">
           <AppIcon name="schedule" :size="18" />
           <span>{{ formatRelativeTime(repo.starredAt) }}</span>
         </span>
       </div>
-    </div>
+    </MCard>
   </a>
 </template>
 
 <style scoped>
-.card {
+.repo-card {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--st-card-border);
-  border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--st-card-bg);
   color: inherit;
-  transition:
-    transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized),
-    box-shadow var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized),
-    border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-emphasized);
+  border-radius: var(--md-sys-shape-corner-medium);
+  transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized);
 }
 
-.card:hover {
+.repo-card:hover {
   transform: translateY(-3px);
-  border-color: var(--md-sys-color-outline);
+}
+
+.repo-card:focus-visible {
+  outline: 3px solid var(--mtrl-sys-color-primary);
+  outline-offset: 3px;
+}
+
+.repo-card__card {
+  flex: 1 1 auto;
+  min-width: 0;
+  background-color: var(--mtrl-sys-color-surface);
+  transition: box-shadow var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized);
+}
+
+.repo-card:hover .repo-card__card {
   box-shadow:
     0 3px 6px rgba(0, 0, 0, 0.16),
     0 12px 24px rgba(0, 0, 0, 0.14);
 }
 
-.card__header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 72px;
-  padding: 12px 12px 12px 16px;
+/* 标题区默认是 title-large，仓库名在卡片里用 title-medium */
+.repo-card__card::part(header-title) {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: 0.15px;
+  font-weight: 500;
 }
 
-.card__avatar {
-  position: relative;
-  flex: none;
+/* 让内容区撑满卡片，统计信息贴底对齐 */
+.repo-card__card::part(card) {
+  height: 100%;
+}
+
+/* 预览图顶到卡片边缘，圆角由卡片自身裁切 */
+.repo-card__card::part(media) {
+  border-radius: 0;
+}
+
+.repo-card__card::part(content) {
+  display: flex;
+  flex-direction: column;
+}
+
+.repo-card__avatar {
+  display: block;
   width: 40px;
   height: 40px;
   overflow: hidden;
   border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--md-sys-color-primary-container);
+  background-color: var(--mtrl-sys-color-primary-container);
 }
 
-.card__avatar img {
+.repo-card__avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.card__monogram {
+.repo-card__monogram {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: var(--md-sys-color-on-primary-container);
+  color: var(--mtrl-sys-color-on-primary-container);
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.1px;
 }
 
-.card__titles {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.card__name {
+.repo-card__name {
+  display: block;
   overflow: hidden;
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: 500;
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  letter-spacing: 0.15px;
-  color: var(--md-sys-color-on-surface);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.card__owner {
+.repo-card__owner {
   display: flex;
   align-items: center;
   gap: 8px;
-  overflow: hidden;
-  font-size: var(--md-sys-typescale-body-medium-size);
-  line-height: var(--md-sys-typescale-body-medium-line-height);
-  letter-spacing: 0.25px;
-  color: var(--md-sys-color-on-surface-variant);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.card__lang {
+.repo-card__lang {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   flex: none;
-  color: var(--md-sys-color-outline);
+  color: var(--mtrl-sys-color-outline);
   font-size: var(--md-sys-typescale-label-small-size);
 }
 
-.card__lang i {
+.repo-card__lang i {
   width: 8px;
   height: 8px;
   border-radius: var(--md-sys-shape-corner-full);
 }
 
-.card__badge {
-  display: inline-flex;
-  flex: none;
-  color: var(--md-sys-color-outline);
+.repo-card__badge {
+  color: var(--mtrl-sys-color-outline);
 }
 
-.card__media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 188px;
-  overflow: hidden;
-  background-color: var(--st-card-media-bg);
+/* GitHub 的社交媒体预览图是 2:1 */
+.repo-card__media {
+  aspect-ratio: 2 / 1;
+  background-color: var(--mtrl-sys-color-surface-container-high);
 }
 
-.card__media img {
+.repo-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.card__placeholder {
-  width: 160px;
-  height: 120px;
-  color: var(--md-sys-color-outline-variant);
-  opacity: 0.9;
-}
-
-.card__body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-}
-
-.card__desc {
+.repo-card__desc {
   display: -webkit-box;
   min-height: 40px;
-  margin: 0;
   overflow: hidden;
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   letter-spacing: 0.25px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--mtrl-sys-color-on-surface-variant);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.card__desc-empty {
+.repo-card__desc-empty {
   font-style: italic;
   opacity: 0.6;
 }
 
-.card__chips {
+.repo-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
+  padding-top: 16px;
 }
 
-.chip {
+.repo-card__stat {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   height: 32px;
-  padding: 6px 16px 6px 8px;
+  padding: 0 12px 0 8px;
   border-radius: var(--md-sys-shape-corner-small);
-  background-color: var(--st-chip-bg);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.24),
-    0 1px 3px rgba(0, 0, 0, 0.14);
-  color: var(--md-sys-color-on-surface);
+  background-color: var(--mtrl-sys-color-surface-container-low);
+  color: var(--mtrl-sys-color-on-surface);
   font-family: var(--st-font-mono);
   font-size: var(--md-sys-typescale-label-small-size);
   font-weight: 500;
@@ -331,14 +321,14 @@ const descSegments = computed(() =>
   white-space: nowrap;
 }
 
-.chip :deep(.app-icon) {
-  color: var(--md-sys-color-primary);
+.repo-card__stat :deep(.app-icon) {
+  color: var(--mtrl-sys-color-primary);
 }
 
 mark {
   padding: 0 2px;
   border-radius: 3px;
-  background-color: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background-color: var(--mtrl-sys-color-primary-container);
+  color: var(--mtrl-sys-color-on-primary-container);
 }
 </style>

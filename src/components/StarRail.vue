@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import AppIcon from '@/components/AppIcon.vue';
+import { MNavigationRail, MNavigationRailItem, MTab, MTabs } from 'material/vue';
+import { iconMarkup } from '@/lib/icons';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import type { StarList } from '@/lib/types';
 
 defineProps<{
@@ -12,41 +14,68 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ (event: 'select', slug: string): void }>();
+
+/** 窄屏下导航栏只能竖排，改用可横向滚动的标签页。 */
+const compact = useMediaQuery('(max-width: 900px)');
+
+const starIcon = iconMarkup('star');
+const starFilledIcon = iconMarkup('star', { filled: true });
+
+function onChange(event: CustomEvent<{ value: string | null }>): void {
+  if (event.detail.value) emit('select', event.detail.value);
+}
 </script>
 
 <template>
-  <nav class="rail" aria-label="Star 列表">
-    <button
-      type="button"
-      class="rail__item md-state-layer"
-      :class="{ 'is-active': active === 'all' }"
-      :aria-current="active === 'all' ? 'true' : undefined"
-      @click="emit('select', 'all')"
+  <div class="rail">
+    <MTabs
+      v-if="compact"
+      class="rail__tabs"
+      :model-value="active"
+      aria-label="Star 列表"
+      @change="onChange"
     >
-      <AppIcon name="star" :filled="active === 'all'" :size="24" />
-      <span class="rail__label">全部 Star</span>
-      <span class="rail__count">{{ total }}</span>
-    </button>
+      <MTab value="all" label="全部 Star" :icon="starIcon" :badge="String(total)" />
+      <MTab
+        v-for="list in lists"
+        :key="list.slug"
+        :value="list.slug"
+        :label="list.name"
+        :icon="starIcon"
+        :badge="String(counts[list.slug] ?? 0)"
+      />
+    </MTabs>
 
-    <button
-      v-for="list in lists"
-      :key="list.slug"
-      type="button"
-      class="rail__item md-state-layer"
-      :class="{ 'is-active': active === list.slug }"
-      :aria-current="active === list.slug ? 'true' : undefined"
-      :title="list.description || list.name"
-      @click="emit('select', list.slug)"
+    <MNavigationRail
+      v-else
+      class="rail__nav"
+      :model-value="active"
+      expanded
+      no-toggle
+      :expanded-width="260"
+      aria-label="Star 列表"
+      @change="onChange"
     >
-      <AppIcon name="star" :filled="active === list.slug" :size="24" />
-      <span class="rail__label">{{ list.name }}</span>
-      <span class="rail__count">{{ counts[list.slug] ?? 0 }}</span>
-    </button>
+      <MNavigationRailItem
+        value="all"
+        label="全部 Star"
+        :icon="starIcon"
+        :selected-icon="starFilledIcon"
+        :badge="String(total)"
+      />
+      <MNavigationRailItem
+        v-for="list in lists"
+        :key="list.slug"
+        :value="list.slug"
+        :label="list.name"
+        :icon="starIcon"
+        :selected-icon="starFilledIcon"
+        :badge="String(counts[list.slug] ?? 0)"
+      />
+    </MNavigationRail>
 
-    <p v-if="!lists.length && !hasToken" class="rail__hint">
-      填写 GitHub Token 后可以同步 Star 列表。
-    </p>
-  </nav>
+    <p v-if="!lists.length && !hasToken" class="rail__hint">填写 GitHub Token 后可以同步 Star 列表。</p>
+  </div>
 </template>
 
 <style scoped>
@@ -54,87 +83,40 @@ const emit = defineEmits<{ (event: 'select', slug: string): void }>();
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 2px;
-  width: 220px;
-  max-height: calc(100vh - 48px);
-  padding: 20px;
-  overflow-y: auto;
-  border-radius: var(--md-sys-shape-corner-search);
-  background-color: var(--md-sys-color-surface-container);
+  gap: 12px;
+  width: 260px;
+}
+
+.rail__nav {
   position: sticky;
   top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background-color: var(--mtrl-sys-color-surface-container);
 }
 
-.rail__item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  height: 56px;
-  padding: 0 16px;
-  border-radius: var(--md-sys-shape-corner-full);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: 500;
-  line-height: var(--md-sys-typescale-label-large-line-height);
-  letter-spacing: 0.1px;
-  text-align: left;
-  transition: background-color var(--md-sys-motion-duration-short)
-    var(--md-sys-motion-easing-emphasized);
-}
-
-.rail__item.is-active {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-}
-
-.rail__label {
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rail__count {
-  flex: none;
+/* 数量只是计数，不需要徽标的强调色 */
+.rail__nav::part(badge) {
+  background-color: transparent;
+  color: var(--mtrl-sys-color-on-surface-variant);
   font-family: var(--st-font-mono);
-  font-size: var(--md-sys-typescale-label-small-size);
-  font-weight: 500;
-  opacity: 0.7;
 }
 
 .rail__hint {
-  margin: 12px 16px 0;
+  margin: 0 16px;
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--mtrl-sys-color-on-surface-variant);
 }
 
 @media (max-width: 900px) {
   .rail {
-    flex-direction: row;
-    gap: 8px;
     width: 100%;
-    max-height: none;
-    padding: 12px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border-radius: var(--md-sys-shape-corner-extra-large);
-    position: static;
-  }
-
-  .rail__item {
-    flex: none;
-    width: auto;
-    height: 48px;
-    padding: 0 14px;
   }
 
   .rail__hint {
-    flex: none;
-    margin: 0 12px;
-    align-self: center;
-    white-space: nowrap;
+    margin: 0 4px;
   }
 }
 </style>

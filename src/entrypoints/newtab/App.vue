@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import AppIcon from '@/components/AppIcon.vue';
+import { MButton, MIconButton, MToolbar, MTooltip } from 'material/vue';
 import Hitokoto from '@/components/Hitokoto.vue';
 import SearchBar from '@/components/SearchBar.vue';
-import SettingsDialog from '@/components/SettingsDialog.vue';
+import SettingsSheet from '@/components/SettingsSheet.vue';
 import StarGrid from '@/components/StarGrid.vue';
 import StarRail from '@/components/StarRail.vue';
 import { useSettings } from '@/composables/useSettings';
@@ -12,6 +12,7 @@ import { useSync } from '@/composables/useSync';
 import { useTheme } from '@/composables/useTheme';
 import { clearLocalData } from '@/lib/db';
 import { formatDateTime, formatRelativeTime } from '@/lib/format';
+import { iconMarkup } from '@/lib/icons';
 import { getSearchEngine, type SearchEngineId, type SortKey } from '@/lib/types';
 
 const { settings, load, update } = useSettings();
@@ -22,6 +23,13 @@ const { progress, error, busy, run, cancel } = useSync();
 const settingsOpen = ref(false);
 const activeList = ref('all');
 const lastUsername = ref('');
+
+const syncIcon = iconMarkup('sync');
+const settingsIcon = iconMarkup('settings');
+const lightModeIcon = iconMarkup('light-mode');
+const darkModeIcon = iconMarkup('dark-mode');
+
+const themeLabel = computed(() => (resolved.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'));
 
 /** 距离上次同步超过该时长时，打开新标签页会自动刷新一次。 */
 const AUTO_SYNC_AFTER_MS = 6 * 60 * 60 * 1000;
@@ -133,37 +141,6 @@ onMounted(async () => {
 <template>
   <div class="page">
     <div class="page__inner">
-      <div class="toolbar" role="toolbar" aria-label="页面操作">
-        <button
-          type="button"
-          class="toolbar__pill md-state-layer"
-          :disabled="busy"
-          :title="syncTitle"
-          @click="onSyncClick"
-        >
-          <AppIcon name="sync" :size="18" :class="{ 'is-spinning': busy }" />
-          <span>{{ syncLabel }}</span>
-        </button>
-        <button
-          type="button"
-          class="toolbar__icon md-state-layer"
-          :aria-label="resolved === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
-          :title="resolved === 'dark' ? '切换到浅色模式' : '切换到深色模式'"
-          @click="toggle"
-        >
-          <AppIcon :name="resolved === 'dark' ? 'light-mode' : 'dark-mode'" :size="24" />
-        </button>
-        <button
-          type="button"
-          class="toolbar__icon md-state-layer"
-          aria-label="设置"
-          title="设置"
-          @click="settingsOpen = true"
-        >
-          <AppIcon name="settings" :size="24" />
-        </button>
-      </div>
-
       <main class="page__content">
         <header class="hero">
           <Hitokoto v-if="settings.quoteEnabled" />
@@ -202,7 +179,45 @@ onMounted(async () => {
       </main>
     </div>
 
-    <SettingsDialog
+    <div class="bottom-toolbar-anchor">
+      <MToolbar
+        class="bottom-toolbar"
+        variant="floating"
+        color="standard"
+        aria-label="页面操作"
+      >
+        <MButton
+          id="toolbar-sync"
+          variant="tonal"
+          size="s"
+          :icon="syncIcon"
+          :class="{ 'is-spinning': busy }"
+          :disabled="busy"
+          @click="onSyncClick"
+        >
+          {{ syncLabel }}
+        </MButton>
+        <MTooltip for="toolbar-sync" :text="syncTitle" position="top" />
+        <MIconButton
+          id="toolbar-theme"
+          variant="tonal"
+          :icon="resolved === 'dark' ? lightModeIcon : darkModeIcon"
+          :aria-label="themeLabel"
+          @click="toggle"
+        />
+        <MTooltip for="toolbar-theme" :text="themeLabel" position="top" />
+        <MIconButton
+          id="toolbar-settings"
+          variant="tonal"
+          :icon="settingsIcon"
+          aria-label="设置"
+          @click="settingsOpen = true"
+        />
+        <MTooltip for="toolbar-settings" text="设置" position="top" />
+      </MToolbar>
+    </div>
+
+    <SettingsSheet
       :open="settingsOpen"
       @close="settingsOpen = false"
       @saved="onSettingsSaved"
@@ -213,7 +228,7 @@ onMounted(async () => {
 <style scoped>
 .page {
   min-height: 100vh;
-  background-color: var(--md-sys-color-background);
+  background-color: var(--mtrl-sys-color-surface);
 }
 
 .page__inner {
@@ -222,48 +237,23 @@ onMounted(async () => {
   margin: 0 auto;
 }
 
-.toolbar {
-  position: absolute;
-  top: clamp(10px, 1.8vh, 20px);
-  right: var(--st-layout-gutter);
-  z-index: 5;
+.bottom-toolbar-anchor {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
   display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.toolbar__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px 0 12px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: 500;
-  line-height: var(--md-sys-typescale-label-large-line-height);
-  letter-spacing: 0.1px;
-  white-space: nowrap;
-}
-
-.toolbar__pill:disabled {
-  cursor: default;
-}
-
-.toolbar__icon {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--md-sys-shape-corner-full);
-  color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+
+.bottom-toolbar {
+  pointer-events: auto;
+  max-width: calc(100% - 32px);
 }
 
 .page__content {
-  padding: var(--st-layout-top) var(--st-layout-gutter) 96px;
+  padding: 0 var(--st-layout-gutter) calc(96px + env(safe-area-inset-bottom, 0px));
 }
 
 .hero {
@@ -271,7 +261,7 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   gap: 32px;
-  padding: clamp(40px, 7vw, 96px) 0;
+  padding: clamp(28px, 4.5vw, 64px) 0 clamp(40px, 7vw, 96px);
 }
 
 .workspace {
@@ -285,7 +275,7 @@ onMounted(async () => {
   padding-left: 28px;
 }
 
-:deep(.is-spinning) {
+.is-spinning::part(icon) {
   animation: page-spin 900ms linear infinite;
 }
 
@@ -296,7 +286,7 @@ onMounted(async () => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :deep(.is-spinning) {
+  .is-spinning::part(icon) {
     animation: none;
   }
 }

@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import AppIcon from '@/components/AppIcon.vue';
+import { MIconButton, MTooltip } from 'material/vue';
+import { iconMarkup } from '@/lib/icons';
 import { useHitokoto } from '@/composables/useHitokoto';
 
 const { quote, loading, refresh } = useHitokoto();
+
+const refreshIcon = iconMarkup('refresh');
 </script>
 
 <template>
@@ -10,16 +13,17 @@ const { quote, loading, refresh } = useHitokoto();
     <blockquote class="hitokoto__text">{{ quote.text }}</blockquote>
     <figcaption class="hitokoto__footer">
       <span class="hitokoto__from">—— {{ quote.from }}</span>
-      <button
-        type="button"
-        class="hitokoto__refresh md-state-layer"
+      <MIconButton
+        id="hitokoto-refresh"
+        class="hitokoto__refresh"
+        :class="{ 'is-spinning': loading }"
+        size="xs"
+        :icon="refreshIcon"
         :disabled="loading"
         aria-label="换一句"
-        title="换一句"
         @click="refresh"
-      >
-        <AppIcon name="refresh" :size="18" :class="{ 'is-spinning': loading }" />
-      </button>
+      />
+      <MTooltip for="hitokoto-refresh" text="换一句" />
     </figcaption>
   </figure>
 </template>
@@ -39,7 +43,7 @@ const { quote, loading, refresh } = useHitokoto();
   font-size: clamp(22px, 3.2vw, var(--md-sys-typescale-display-small-size));
   font-weight: 700;
   line-height: 1.3;
-  color: var(--md-sys-color-on-surface);
+  color: var(--mtrl-sys-color-on-surface);
   text-wrap: pretty;
 }
 
@@ -54,32 +58,14 @@ const { quote, loading, refresh } = useHitokoto();
   font-size: clamp(15px, 1.8vw, 24px);
   font-weight: 300;
   line-height: 1.4;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--mtrl-sys-color-on-surface-variant);
 }
 
 .hitokoto__refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--md-sys-shape-corner-full);
-  color: var(--md-sys-color-outline);
-  opacity: 0.55;
-  transition: opacity var(--md-sys-motion-duration-short)
-    var(--md-sys-motion-easing-emphasized);
+  color: var(--mtrl-sys-color-outline);
 }
 
-.hitokoto__refresh:hover,
-.hitokoto__refresh:focus-visible {
-  opacity: 1;
-}
-
-.hitokoto__refresh:disabled {
-  cursor: default;
-}
-
-:deep(.is-spinning) {
+.hitokoto__refresh.is-spinning::part(icon) {
   animation: hitokoto-spin 900ms linear infinite;
 }
 
@@ -90,7 +76,7 @@ const { quote, loading, refresh } = useHitokoto();
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :deep(.is-spinning) {
+  .hitokoto__refresh.is-spinning::part(icon) {
     animation: none;
   }
 }
