@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { MNavigationRail, MNavigationRailItem, MTab, MTabs } from 'material/vue';
-import { iconMarkup } from '@/lib/icons';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import type { StarList } from '@/lib/types';
 
@@ -18,61 +16,69 @@ const emit = defineEmits<{ (event: 'select', slug: string): void }>();
 /** 窄屏下导航栏只能竖排，改用可横向滚动的标签页。 */
 const compact = useMediaQuery('(max-width: 900px)');
 
-const starIcon = iconMarkup('star');
-const starFilledIcon = iconMarkup('star', { filled: true });
+function onNavChange(event: Event): void {
+  const rail = event.currentTarget as HTMLElement & { selected: HTMLElement | null };
+  const slug = rail.selected?.dataset.slug;
+  if (slug) emit('select', slug);
+}
 
-function onChange(event: CustomEvent<{ value: string | null }>): void {
-  if (event.detail.value) emit('select', event.detail.value);
+function onTabsChange(event: Event): void {
+  const tabs = event.currentTarget as HTMLElement & { selectedTab: HTMLElement | null };
+  const slug = tabs.selectedTab?.dataset.slug;
+  if (slug) emit('select', slug);
 }
 </script>
 
 <template>
   <div class="rail">
-    <MTabs
+    <m3e-tabs
       v-if="compact"
       class="rail__tabs"
-      :model-value="active"
+      stretch
       aria-label="Star 列表"
-      @change="onChange"
+      @change="onTabsChange"
     >
-      <MTab value="all" label="全部 Star" :icon="starIcon" :badge="String(total)" />
-      <MTab
+      <m3e-tab :selected="active === 'all'" data-slug="all">
+        <m3e-icon slot="icon" name="star" variant="rounded"></m3e-icon>
+        全部 Star
+        <span class="rail__count">{{ total }}</span>
+      </m3e-tab>
+      <m3e-tab
         v-for="list in lists"
         :key="list.slug"
-        :value="list.slug"
-        :label="list.name"
-        :icon="starIcon"
-        :badge="String(counts[list.slug] ?? 0)"
-      />
-    </MTabs>
+        :selected="active === list.slug"
+        :data-slug="list.slug"
+      >
+        <m3e-icon slot="icon" name="star" variant="rounded"></m3e-icon>
+        {{ list.name }}
+        <span class="rail__count">{{ counts[list.slug] ?? 0 }}</span>
+      </m3e-tab>
+    </m3e-tabs>
 
-    <MNavigationRail
+    <m3e-nav-rail
       v-else
       class="rail__nav"
-      :model-value="active"
-      expanded
-      no-toggle
-      :expanded-width="260"
+      mode="expanded"
       aria-label="Star 列表"
-      @change="onChange"
+      @change="onNavChange"
     >
-      <MNavigationRailItem
-        value="all"
-        label="全部 Star"
-        :icon="starIcon"
-        :selected-icon="starFilledIcon"
-        :badge="String(total)"
-      />
-      <MNavigationRailItem
+      <m3e-nav-item :selected="active === 'all'" data-slug="all">
+        <m3e-icon slot="icon" name="star" variant="rounded"></m3e-icon>
+        <span class="rail__label">全部 Star</span>
+        <span class="rail__count">{{ total }}</span>
+      </m3e-nav-item>
+      <m3e-nav-item
         v-for="list in lists"
         :key="list.slug"
-        :value="list.slug"
-        :label="list.name"
-        :icon="starIcon"
-        :selected-icon="starFilledIcon"
-        :badge="String(counts[list.slug] ?? 0)"
-      />
-    </MNavigationRail>
+        :selected="active === list.slug"
+        :data-slug="list.slug"
+        :title="list.description || list.name"
+      >
+        <m3e-icon slot="icon" name="star" variant="rounded"></m3e-icon>
+        <span class="rail__label">{{ list.name }}</span>
+        <span class="rail__count">{{ counts[list.slug] ?? 0 }}</span>
+      </m3e-nav-item>
+    </m3e-nav-rail>
 
     <p v-if="!lists.length && !hasToken" class="rail__hint">填写 GitHub Token 后可以同步 Star 列表。</p>
   </div>
@@ -93,21 +99,38 @@ function onChange(event: CustomEvent<{ value: string | null }>): void {
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   border-radius: var(--md-sys-shape-corner-extra-large);
-  background-color: var(--mtrl-sys-color-surface-container);
+  background-color: var(--md-sys-color-surface-container);
+  --m3e-nav-rail-expanded-width: 260px;
 }
 
-/* 数量只是计数，不需要徽标的强调色 */
-.rail__nav::part(badge) {
-  background-color: transparent;
-  color: var(--mtrl-sys-color-on-surface-variant);
+/* m3e-nav-item 在横向（expanded）模式下默认 max-width: fit-content，会让胶囊只包住文字；
+ * 这里放开，让它按 rail 的宽度撑满。 */
+.rail__nav m3e-nav-item {
+  width: 100%;
+  max-width: none;
+}
+
+.rail__label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail__count {
+  flex: none;
+  margin-inline-start: 8px;
   font-family: var(--st-font-mono);
+  font-size: var(--md-sys-typescale-label-small-size);
+  font-weight: 500;
+  opacity: 0.7;
 }
 
 .rail__hint {
   margin: 0 16px;
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 @media (max-width: 900px) {

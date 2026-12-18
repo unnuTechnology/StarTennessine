@@ -62,7 +62,7 @@ export interface SyncStateRecord {
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
-/** Material 动态取色的调色方案（与 scripts/generate-theme.mjs 中的列表一致）。 */
+/** m3e-theme 的动态取色调色方案（与 ThemeVariant 的取值一致）。 */
 export type ColorSchemeId =
   | 'fruit-salad'
   | 'tonal-spot'
@@ -94,9 +94,9 @@ export interface Settings {
   /** GitHub Personal Access Token；GraphQL 必需，留空则回退到匿名 REST。 */
   token: string;
   theme: ThemeMode;
-  /** 调色方案：颜色由 Material 动态取色从种子色生成。 */
+  /** 调色方案：颜色由 m3e-theme 从种子色动态取色生成。 */
   scheme: ColorSchemeId;
-  /** 种子色（#rrggbb）：整套颜色角色都由 Material 动态取色据此生成。 */
+  /** 种子色（#rrggbb）：整套颜色角色都由 m3e-theme 据此动态取色生成。 */
   seed: string;
   engine: SearchEngineId;
   sort: SortKey;
@@ -150,7 +150,7 @@ export const DEFAULT_SEARCH_ENGINE: SearchEngine = {
   url: 'https://www.bing.com/search?q=%s',
 };
 
-/** 可选种子色：Material 动态取色据此生成整套配色。 */
+/** 可选种子色：m3e-theme 据此生成整套配色。 */
 export const DEFAULT_SEED = '#725c0c';
 
 export interface SeedColor {
@@ -172,7 +172,7 @@ export const DEFAULT_SETTINGS: Settings = {
   username: '',
   token: '',
   theme: 'system',
-  scheme: 'fruit-salad',
+  scheme: 'tonal-spot',
   seed: DEFAULT_SEED,
   engine: DEFAULT_SEARCH_ENGINE.id,
   sort: 'starred',

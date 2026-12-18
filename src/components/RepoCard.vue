@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { MCard } from 'material/vue';
-import AppIcon from '@/components/AppIcon.vue';
 import { formatCount, formatDateTime, formatRelativeTime, highlightSegments } from '@/lib/format';
 import { getSocialPreviewUrl } from '@/lib/preview';
 import type { StarredRepo } from '@/lib/types';
@@ -70,9 +68,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <a class="repo-card" :href="repo.url" target="_blank" rel="noopener noreferrer">
-    <MCard variant="elevated" class="repo-card__card">
-      <template #avatar>
+  <article class="repo-card">
+    <m3e-card
+      class="repo-card__card"
+      variant="elevated"
+      actionable
+      :href="repo.url"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <div slot="header" class="repo-card__header">
         <span class="repo-card__avatar">
           <!-- 头像直接用 GitHub 的 avatar 服务；失败时回退为首字母圆标 -->
           <img
@@ -86,73 +91,67 @@ onBeforeUnmount(() => {
           />
           <span v-else class="repo-card__monogram">{{ monogram }}</span>
         </span>
-      </template>
-
-      <template #headline>
-        <span class="repo-card__name">
-          <template v-for="(segment, index) in nameSegments" :key="index">
-            <mark v-if="segment.match">{{ segment.text }}</mark>
-            <template v-else>{{ segment.text }}</template>
-          </template>
-        </span>
-      </template>
-
-      <template #subhead>
-        <span class="repo-card__owner">
-          {{ repo.owner }}
-          <span v-if="repo.language" class="repo-card__lang">
-            <i :style="{ backgroundColor: repo.languageColor || 'var(--mtrl-sys-color-outline)' }"></i>
-            {{ repo.language }}
+        <span class="repo-card__titles">
+          <span class="repo-card__name">
+            <template v-for="(segment, index) in nameSegments" :key="index">
+              <mark v-if="segment.match">{{ segment.text }}</mark>
+              <template v-else>{{ segment.text }}</template>
+            </template>
+          </span>
+          <span class="repo-card__owner">
+            {{ repo.owner }}
+            <span v-if="repo.language" class="repo-card__lang">
+              <i :style="{ backgroundColor: repo.languageColor || 'var(--md-sys-color-outline)' }"></i>
+              {{ repo.language }}
+            </span>
           </span>
         </span>
-      </template>
-
-      <template v-if="repo.isArchived || repo.isPrivate" #header-action>
-        <AppIcon
+        <span
+          v-if="repo.isArchived || repo.isPrivate"
           class="repo-card__badge"
-          :name="repo.isArchived ? 'archive' : 'lock'"
-          :size="18"
+          role="img"
           :title="repo.isArchived ? '已归档' : '私有仓库'"
-        />
-      </template>
-
-      <!-- 只有仓库真的设置了社交媒体预览时才显示 Banner -->
-      <template v-if="showBanner" #media>
-        <div ref="mediaEl" class="repo-card__media">
-          <img
-            v-if="showImage"
-            class="mtrl-card__media-img"
-            :src="previewUrl ?? undefined"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            @error="imageFailed = true"
-          />
-        </div>
-      </template>
-
-      <p class="repo-card__desc">
-        <template v-if="repo.description">
-          <template v-for="(segment, index) in descSegments" :key="index">
-            <mark v-if="segment.match">{{ segment.text }}</mark>
-            <template v-else>{{ segment.text }}</template>
-          </template>
-        </template>
-        <span v-else class="repo-card__desc-empty">暂无描述</span>
-      </p>
-
-      <div class="repo-card__meta">
-        <span class="repo-card__stat" :title="`${repo.stargazerCount} 个 Star`">
-          <AppIcon name="star" :filled="true" :size="18" />
-          <span>{{ formatCount(repo.stargazerCount) }}</span>
-        </span>
-        <span class="repo-card__stat" :title="`Star 于 ${formatDateTime(repo.starredAt)}`">
-          <AppIcon name="schedule" :size="18" />
-          <span>{{ formatRelativeTime(repo.starredAt) }}</span>
+          :aria-label="repo.isArchived ? '已归档' : '私有仓库'"
+        >
+          <m3e-icon :name="repo.isArchived ? 'archive' : 'lock'" variant="rounded"></m3e-icon>
         </span>
       </div>
-    </MCard>
-  </a>
+
+      <!-- 只有仓库真的设置了社交媒体预览时才显示 Banner -->
+      <div v-if="showBanner" ref="mediaEl" class="repo-card__media">
+        <img
+          v-if="showImage"
+          :src="previewUrl ?? undefined"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          @error="imageFailed = true"
+        />
+      </div>
+
+      <div slot="content" class="repo-card__content">
+        <p class="repo-card__desc">
+          <template v-if="repo.description">
+            <template v-for="(segment, index) in descSegments" :key="index">
+              <mark v-if="segment.match">{{ segment.text }}</mark>
+              <template v-else>{{ segment.text }}</template>
+            </template>
+          </template>
+          <span v-else class="repo-card__desc-empty">暂无描述</span>
+        </p>
+        <div class="repo-card__meta">
+          <m3e-chip variant="elevated" :title="`${repo.stargazerCount} 个 Star`">
+            <m3e-icon slot="icon" name="star" variant="rounded" filled></m3e-icon>
+            {{ formatCount(repo.stargazerCount) }}
+          </m3e-chip>
+          <m3e-chip variant="elevated" :title="`Star 于 ${formatDateTime(repo.starredAt)}`">
+            <m3e-icon slot="icon" name="schedule" variant="rounded"></m3e-icon>
+            {{ formatRelativeTime(repo.starredAt) }}
+          </m3e-chip>
+        </div>
+      </div>
+    </m3e-card>
+  </article>
 </template>
 
 <style scoped>
@@ -162,54 +161,29 @@ onBeforeUnmount(() => {
   border-radius: var(--md-sys-shape-corner-medium);
 }
 
-.repo-card:focus-visible {
-  outline: 3px solid var(--mtrl-sys-color-primary);
-  outline-offset: 3px;
-}
-
 .repo-card__card {
   flex: 1 1 auto;
   min-width: 0;
-  /* 容器与阴影交给 MCard 的 elevated（elevation 1）；hover 抬到 M3E elevation 2。 */
-  transition: box-shadow var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized);
+  width: 100%;
+  display: block;
 }
 
-.repo-card:hover .repo-card__card {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 2px 6px 2px rgba(0, 0, 0, 0.15);
-}
-
-/* 标题区默认是 title-large，仓库名在卡片里用 title-medium */
-.repo-card__card::part(header-title) {
-  font-size: var(--md-sys-typescale-title-medium-size);
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  letter-spacing: 0.15px;
-  font-weight: 500;
-}
-
-/* 让内容区撑满卡片，统计信息贴底对齐 */
-.repo-card__card::part(card) {
-  height: 100%;
-}
-
-/* 预览图顶到卡片边缘，圆角由卡片自身裁切 */
-.repo-card__card::part(media) {
-  border-radius: 0;
-}
-
-.repo-card__card::part(content) {
+.repo-card__header {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 12px 12px 16px;
 }
 
 .repo-card__avatar {
   display: block;
+  flex: none;
   width: 40px;
   height: 40px;
   overflow: hidden;
   border-radius: var(--md-sys-shape-corner-full);
-  background-color: var(--mtrl-sys-color-primary-container);
+  background-color: var(--md-sys-color-primary-container);
 }
 
 .repo-card__avatar img {
@@ -224,15 +198,28 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: 100%;
   height: 100%;
-  color: var(--mtrl-sys-color-on-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.1px;
 }
 
+.repo-card__titles {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 .repo-card__name {
   display: block;
   overflow: hidden;
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: 500;
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: 0.15px;
+  color: var(--md-sys-color-on-surface);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -241,6 +228,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+  overflow: hidden;
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: 0.25px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .repo-card__lang {
@@ -248,7 +242,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 4px;
   flex: none;
-  color: var(--mtrl-sys-color-outline);
+  color: var(--md-sys-color-outline);
   font-size: var(--md-sys-typescale-label-small-size);
 }
 
@@ -259,19 +253,28 @@ onBeforeUnmount(() => {
 }
 
 .repo-card__badge {
-  color: var(--mtrl-sys-color-outline);
+  display: inline-flex;
+  flex: none;
+  color: var(--md-sys-color-outline);
 }
 
 /* GitHub 的社交媒体预览图是 2:1 */
 .repo-card__media {
   aspect-ratio: 2 / 1;
-  background-color: var(--mtrl-sys-color-surface-container-high);
+  background-color: var(--md-sys-color-surface-container-high);
 }
 
 .repo-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.repo-card__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .repo-card__desc {
@@ -281,7 +284,7 @@ onBeforeUnmount(() => {
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   letter-spacing: 0.25px;
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -299,31 +302,20 @@ onBeforeUnmount(() => {
   padding-top: 16px;
 }
 
-.repo-card__stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 12px 0 8px;
-  border-radius: var(--md-sys-shape-corner-small);
-  background-color: var(--mtrl-sys-color-surface-container-low);
-  color: var(--mtrl-sys-color-on-surface);
-  font-family: var(--st-font-mono);
-  font-size: var(--md-sys-typescale-label-small-size);
-  font-weight: 500;
-  line-height: var(--md-sys-typescale-label-small-line-height);
-  letter-spacing: 0.5px;
-  white-space: nowrap;
+.repo-card__meta m3e-chip {
+  --m3e-chip-label-text-font-family: var(--st-font-mono);
+  --m3e-chip-label-text-font-size: var(--md-sys-typescale-label-small-size);
+  --m3e-chip-label-text-font-weight: 500;
 }
 
-.repo-card__stat :deep(.app-icon) {
-  color: var(--mtrl-sys-color-primary);
+.repo-card__meta m3e-icon {
+  color: var(--md-sys-color-primary);
 }
 
 mark {
   padding: 0 2px;
   border-radius: 3px;
-  background-color: var(--mtrl-sys-color-primary-container);
-  color: var(--mtrl-sys-color-on-primary-container);
+  background-color: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 </style>

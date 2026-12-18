@@ -1,22 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import {
-  MButton,
-  MCard,
-  MIconButton,
-  MLoadingIndicator,
-  MMenu,
-  MMenuItem,
-  MProgress,
-  MSelect,
-  MSelectOption,
-  MTextField,
-} from 'material/vue';
-import AppIcon from '@/components/AppIcon.vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import RepoCard from '@/components/RepoCard.vue';
-import { useMediaQuery } from '@/composables/useMediaQuery';
 import { formatDateTime, formatRelativeTime, splitKeywords } from '@/lib/format';
-import { iconMarkup } from '@/lib/icons';
 import type { SyncMode, SyncProgress } from '@/lib/sync';
 import type { SortKey, StarList, StarredRepo, SyncSource } from '@/lib/types';
 
@@ -46,19 +31,23 @@ const emit = defineEmits<{
 
 const PAGE_SIZE = 60;
 
+type ControlPanel = 'search' | 'sort';
+
+const sortOptions: { value: SortKey; label: string }[] = [
+  { value: 'starred', label: '按 Star 时间' },
+  { value: 'stars', label: '按 Star 数' },
+  { value: 'updated', label: '按最近更新' },
+];
+
 const query = ref('');
+const openPanel = ref<ControlPanel | null>(null);
+const searchInput = ref<HTMLInputElement | null>(null);
+const sortSelect = ref<HTMLElement | null>(null);
+const searchToggle = ref<HTMLElement | null>(null);
+const sortToggle = ref<HTMLElement | null>(null);
 const visibleCount = ref(PAGE_SIZE);
 const sentinel = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
-
-const searchIcon = iconMarkup('search');
-const closeIcon = iconMarkup('close');
-const syncIcon = iconMarkup('sync');
-const sortIcon = iconMarkup('sort');
-
-/** 窄屏下把搜索与排序收成两个图标按钮，按下再展开。 */
-const compact = useMediaQuery('(max-width: 720px)');
-const mobileSearchOpen = ref(false);
 
 const keywords = computed(() => splitKeywords(query.value));
 
@@ -102,6 +91,9 @@ const activeListName = computed(() => {
 });
 
 const syncMessage = computed(() => props.progress?.message ?? '正在同步……');
+const sortLabel = computed(
+  () => sortOptions.find((option) => option.value === props.sort)?.label ?? sortOptions[0]?.label ?? '',
+);
 const progressPercent = computed(() => {
   const current = props.progress;
   if (!current?.total) return null;
@@ -121,15 +113,38 @@ function clearFilters(): void {
   if (props.activeList !== 'all') emit('update:activeList', 'all');
 }
 
-function toggleMobileSearch(): void {
-  mobileSearchOpen.value = !mobileSearchOpen.value;
-}
-
-function onSortChange(event: CustomEvent<{ value: string | null }>): void {
-  const value = event.detail.value;
+function onSortChange(event: Event): void {
+  const select = event.currentTarget as HTMLElement & { value: string | readonly string[] | null };
+  const value = Array.isArray(select.value) ? select.value[0] : select.value;
   if (value === 'starred' || value === 'stars' || value === 'updated') {
     emit('update:sort', value);
+    void closePanel('sort');
   }
+}
+
+function focusToggle(panel: ControlPanel): void {
+  (panel === 'search' ? searchToggle.value : sortToggle.value)?.focus();
+}
+
+async function togglePanel(panel: ControlPanel): Promise<void> {
+  if (openPanel.value === panel) {
+    openPanel.value = null;
+    await nextTick();
+    focusToggle(panel);
+    return;
+  }
+
+  openPanel.value = panel;
+  await nextTick();
+  if (panel === 'search') searchInput.value?.focus();
+  else sortSelect.value?.focus();
+}
+
+async function closePanel(panel: ControlPanel): Promise<void> {
+  if (openPanel.value !== panel) return;
+  openPanel.value = null;
+  await nextTick();
+  focusToggle(panel);
 }
 
 onMounted(() => {
@@ -163,136 +178,150 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="starlist__controls">
-        <template v-if="compact">
-          <MIconButton
-            id="starlist-search"
-            class="starlist__search-button"
-            variant="tonal"
-            size="m"
-            :icon="mobileSearchOpen ? closeIcon : searchIcon"
-            :aria-label="mobileSearchOpen ? '收起搜索' : '搜索仓库'"
-            :aria-expanded="mobileSearchOpen"
-            @click="toggleMobileSearch"
-          />
-          <MIconButton
-            id="starlist-sort"
-            class="starlist__sort-button"
-            variant="tonal"
-            size="m"
-            :icon="sortIcon"
-            aria-label="排序方式"
-          />
-          <MMenu default-anchor="starlist-sort" position="bottom-end" @select="onSortChange">
-            <MMenuItem value="starred" label="按 Star 时间" />
-            <MMenuItem value="stars" label="按 Star 数" />
-            <MMenuItem value="updated" label="按最近更新" />
-          </MMenu>
-          <MTextField
-            v-if="mobileSearchOpen"
-            v-model="query"
-            class="starlist__search"
-            variant="outlined"
-            type="search"
-            label="搜索仓库、作者、语言……"
-            :leading-icon="searchIcon"
-            :trailing-icon="query ? closeIcon : undefined"
-            trailing-icon-label="清除搜索"
-            autocomplete="off"
-            @trailing="query = ''"
-          />
-        </template>
+        <m3e-icon-button
+          id="starlist-search-toggle"
+          ref="searchToggle"
+          :variant="openPanel === 'search' ? 'filled' : query ? 'tonal' : 'standard'"
+          :aria-label="query ? '搜索仓库（已输入关键词）' : '搜索仓库'"
+          aria-controls="starlist-search-panel"
+          :aria-expanded="openPanel === 'search' ? 'true' : 'false'"
+          @click="togglePanel('search')"
+        >
+          <m3e-icon name="search" variant="rounded"></m3e-icon>
+        </m3e-icon-button>
+        <m3e-tooltip for="starlist-search-toggle">
+          {{ query ? '搜索仓库（已输入关键词）' : '搜索仓库' }}
+        </m3e-tooltip>
 
-        <template v-else>
-          <MTextField
-            v-model="query"
-            class="starlist__search"
-            variant="outlined"
-            type="search"
-            label="搜索仓库、作者、语言……"
-            :leading-icon="searchIcon"
-            :trailing-icon="query ? closeIcon : undefined"
-            trailing-icon-label="清除搜索"
-            autocomplete="off"
-            @trailing="query = ''"
-          />
-
-          <MSelect
-            class="starlist__sort"
-            :model-value="sort"
-            variant="outlined"
-            label="排序方式"
-            @change="onSortChange"
-          >
-            <MSelectOption value="starred" label="按 Star 时间" />
-            <MSelectOption value="stars" label="按 Star 数" />
-            <MSelectOption value="updated" label="按最近更新" />
-          </MSelect>
-        </template>
+        <m3e-icon-button
+          id="starlist-sort-toggle"
+          ref="sortToggle"
+          :variant="openPanel === 'sort' ? 'filled' : sort !== 'starred' ? 'tonal' : 'standard'"
+          :aria-label="`排序方式：${sortLabel}`"
+          aria-controls="starlist-sort-panel"
+          :aria-expanded="openPanel === 'sort' ? 'true' : 'false'"
+          @click="togglePanel('sort')"
+        >
+          <m3e-icon name="sort" variant="rounded"></m3e-icon>
+        </m3e-icon-button>
+        <m3e-tooltip for="starlist-sort-toggle">排序方式：{{ sortLabel }}</m3e-tooltip>
       </div>
+
+      <Transition name="starlist-panel">
+        <div v-show="openPanel !== null" class="starlist__panel">
+          <m3e-form-field
+            v-show="openPanel === 'search'"
+            id="starlist-search-panel"
+            class="starlist__search"
+            variant="outlined"
+          >
+            <label slot="label" for="starlist-search">搜索仓库、作者、语言……</label>
+            <m3e-icon slot="prefix" name="search" variant="rounded"></m3e-icon>
+            <input
+              id="starlist-search"
+              ref="searchInput"
+              v-model="query"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              @keydown.esc="closePanel('search')"
+            />
+            <m3e-icon-button
+              v-if="query"
+              slot="suffix"
+              size="small"
+              aria-label="清除搜索"
+              @click="query = ''"
+            >
+              <m3e-icon name="close" variant="rounded"></m3e-icon>
+            </m3e-icon-button>
+          </m3e-form-field>
+
+          <m3e-form-field
+            v-show="openPanel === 'sort'"
+            id="starlist-sort-panel"
+            class="starlist__sort"
+            variant="outlined"
+          >
+            <label slot="label" for="starlist-sort">排序方式</label>
+            <m3e-select id="starlist-sort" ref="sortSelect" :value="sort" @change="onSortChange">
+              <m3e-option v-for="option in sortOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </m3e-option>
+            </m3e-select>
+          </m3e-form-field>
+        </div>
+      </Transition>
     </header>
 
-    <MCard v-if="syncing" class="banner" variant="outlined" role="status" aria-live="polite">
-      <div class="banner__row">
-        <AppIcon name="sync" :size="20" class="is-spinning" />
-        <span class="banner__text">{{ syncMessage }}</span>
-        <MButton variant="text" size="s" @click="emit('cancel')">取消</MButton>
+    <m3e-card v-if="syncing" class="banner" variant="outlined" role="status" aria-live="polite">
+      <div class="banner__content">
+        <div class="banner__row">
+          <m3e-icon name="sync" variant="rounded" class="is-spinning"></m3e-icon>
+          <span class="banner__text">{{ syncMessage }}</span>
+          <m3e-button variant="text" size="small" @click="emit('cancel')">取消</m3e-button>
+        </div>
+        <m3e-linear-progress-indicator
+          variant="wavy"
+          :value="progressPercent ?? 0"
+          :max="100"
+          :mode="progressPercent === null ? 'indeterminate' : 'determinate'"
+          aria-label="同步进度"
+        ></m3e-linear-progress-indicator>
       </div>
-      <MProgress
-        shape="wavy"
-        :value="progressPercent ?? undefined"
-        :indeterminate="progressPercent === null"
-        aria-label="同步进度"
-      />
-    </MCard>
+    </m3e-card>
 
-    <MCard v-else-if="error" class="banner banner--error" variant="outlined" role="alert">
-      <div class="banner__row">
-        <AppIcon name="error" :size="20" />
-        <span class="banner__text">{{ error }}</span>
-        <MButton variant="text" size="s" @click="emit('sync', 'full')">重试</MButton>
-        <MButton variant="text" size="s" @click="emit('open-settings')">设置</MButton>
+    <m3e-card v-else-if="error" class="banner banner--error" variant="outlined" role="alert">
+      <div class="banner__content">
+        <div class="banner__row">
+          <m3e-icon name="error" variant="rounded"></m3e-icon>
+          <span class="banner__text">{{ error }}</span>
+          <m3e-button variant="text" size="small" @click="emit('sync', 'full')">重试</m3e-button>
+          <m3e-button variant="text" size="small" @click="emit('open-settings')">设置</m3e-button>
+        </div>
       </div>
-    </MCard>
+    </m3e-card>
 
     <div v-if="loading && !repos.length" class="starlist__loading">
-      <MLoadingIndicator contained :size="72" aria-label="正在读取本地 Star 数据" />
+      <m3e-circular-progress-indicator indeterminate aria-label="正在读取本地 Star 数据"></m3e-circular-progress-indicator>
       <p>正在读取本地数据……</p>
     </div>
 
-    <MCard v-else-if="!configured" class="empty" variant="outlined">
-      <AppIcon name="person" :size="40" />
-      <h3>先指定一个 GitHub 账号</h3>
-      <p>在设置中填写用户名，星鿬会把该账号的 Star 仓库同步到本地并展示在这里。</p>
-      <MButton variant="filled" size="m" @click="emit('open-settings')">打开设置</MButton>
-    </MCard>
+    <m3e-card v-else-if="!configured" class="empty" variant="outlined">
+      <div class="empty__content">
+        <m3e-icon name="person" variant="rounded"></m3e-icon>
+        <h3>先指定一个 GitHub 账号</h3>
+        <p>在设置中填写用户名，星鿬会把该账号的 Star 仓库同步到本地并展示在这里。</p>
+        <m3e-button variant="filled" size="medium" @click="emit('open-settings')">打开设置</m3e-button>
+      </div>
+    </m3e-card>
 
-    <MCard v-else-if="!repos.length" class="empty" variant="outlined">
-      <AppIcon name="cloud-download" :size="40" />
-      <h3>本地还没有 Star 数据</h3>
-      <p>
-        点击下方按钮从 GitHub 同步
-        <template v-if="!hasToken">
-          。当前未配置 Token，将使用匿名 REST 接口（限流 60 次/小时，且无法读取 Star 列表）
-        </template>
-        。
-      </p>
-      <MButton
-        variant="filled"
-        size="m"
-        :icon="syncIcon"
-        :disabled="syncing"
-        @click="emit('sync', 'full')"
-      >
-        开始同步
-      </MButton>
-    </MCard>
+    <m3e-card v-else-if="!repos.length" class="empty" variant="outlined">
+      <div class="empty__content">
+        <m3e-icon name="cloud_download" variant="rounded"></m3e-icon>
+        <h3>本地还没有 Star 数据</h3>
+        <p>
+          点击下方按钮从 GitHub 同步
+          <template v-if="!hasToken">
+            。当前未配置 Token，将使用匿名 REST 接口（限流 60 次/小时，且无法读取 Star 列表）
+          </template>
+          。
+        </p>
+        <m3e-button variant="filled" size="medium" :disabled="syncing" @click="emit('sync', 'full')">
+          <m3e-icon slot="icon" name="sync" variant="rounded"></m3e-icon>
+          开始同步
+        </m3e-button>
+      </div>
+    </m3e-card>
 
-    <MCard v-else-if="!filtered.length" class="empty" variant="outlined">
-      <AppIcon name="search-off" :size="40" />
-      <h3>没有匹配的仓库</h3>
-      <p>当前列表或关键词下没有找到结果，可以换个关键词或切回「全部 Star」。</p>
-      <MButton variant="tonal" size="m" @click="clearFilters">清除筛选</MButton>
-    </MCard>
+    <m3e-card v-else-if="!filtered.length" class="empty" variant="outlined">
+      <div class="empty__content">
+        <m3e-icon name="search_off" variant="rounded"></m3e-icon>
+        <h3>没有匹配的仓库</h3>
+        <p>当前列表或关键词下没有找到结果，可以换个关键词或切回「全部 Star」。</p>
+        <m3e-button variant="tonal" size="medium" @click="clearFilters">清除筛选</m3e-button>
+      </div>
+    </m3e-card>
 
     <template v-else>
       <div class="grid">
@@ -300,9 +329,9 @@ onBeforeUnmount(() => {
       </div>
       <div ref="sentinel" class="grid__sentinel" aria-hidden="true"></div>
       <p v-if="hasMore" class="starlist__more">
-        <MButton variant="text" size="m" @click="loadMore">
+        <m3e-button variant="text" size="medium" @click="loadMore">
           继续加载（剩余 {{ filtered.length - visible.length }} 个）
-        </MButton>
+        </m3e-button>
       </p>
       <p v-else-if="repos.length" class="starlist__end">
         已展示全部 {{ filtered.length }} 个仓库
@@ -332,63 +361,76 @@ onBeforeUnmount(() => {
   font-size: var(--md-sys-typescale-title-large-size);
   font-weight: 500;
   line-height: var(--md-sys-typescale-title-large-line-height);
-  color: var(--mtrl-sys-color-on-surface);
+  color: var(--md-sys-color-on-surface);
 }
 
 .starlist__meta {
   margin-top: 2px;
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .starlist__controls {
   display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.starlist__panel {
+  display: flex;
+  flex: 1 1 100%;
   flex-wrap: wrap;
   gap: 12px;
 }
 
 .starlist__search {
-  flex: 1 1 280px;
-  max-width: 420px;
+  flex: 1 1 320px;
+  max-width: 480px;
+  min-width: 220px;
 }
 
 .starlist__sort {
-  flex: 0 0 auto;
+  flex: 0 1 260px;
   min-width: 200px;
 }
 
-.starlist__search-button,
-.starlist__sort-button {
-  flex: 0 0 auto;
+.starlist-panel-enter-active,
+.starlist-panel-leave-active {
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.starlist-panel-enter-from,
+.starlist-panel-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 .banner {
   margin-bottom: 20px;
+  --m3e-outlined-card-container-color: var(--md-sys-color-surface-container-low);
+  --m3e-outlined-card-outline-color: transparent;
+  --m3e-outlined-card-text-color: var(--md-sys-color-on-surface);
 }
 
-.banner::part(card) {
-  border-color: transparent;
-  /* 中性 surface-container-low：既符合 M3E 对“状态卡片/中性容器”用色的规范，
-     也不会和同色 secondary-container 的波浪进度条轨道融在一起。 */
-  background-color: var(--mtrl-sys-color-surface-container-low);
-  color: var(--mtrl-sys-color-on-surface);
+.banner--error {
+  --m3e-outlined-card-container-color: var(--md-sys-color-error-container);
+  --m3e-outlined-card-text-color: var(--md-sys-color-on-error-container);
 }
 
-.banner--error::part(card) {
-  background-color: var(--mtrl-sys-color-error-container);
-  color: var(--mtrl-sys-color-on-error-container);
+.banner__content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
 }
 
 .banner__row {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 10px;
-}
-
-.banner__row > :deep(.app-icon) {
-  flex: none;
 }
 
 .banner__text {
@@ -404,7 +446,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 16px;
   padding: 72px 24px;
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-medium-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
@@ -424,20 +466,25 @@ onBeforeUnmount(() => {
   height: 1px;
 }
 
-.empty::part(content) {
+.empty__content {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
   padding: 56px 24px;
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   text-align: center;
+}
+
+.empty m3e-icon {
+  --m3e-icon-size: 40px;
+  color: var(--md-sys-color-outline);
 }
 
 .empty h3 {
   font-size: var(--md-sys-typescale-title-large-size);
   font-weight: 500;
-  color: var(--mtrl-sys-color-on-surface);
+  color: var(--md-sys-color-on-surface);
 }
 
 .empty p {
@@ -446,19 +493,15 @@ onBeforeUnmount(() => {
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
-.empty :deep(.app-icon) {
-  color: var(--mtrl-sys-color-outline);
-}
-
 .starlist__more,
 .starlist__end {
   margin-top: 20px;
   font-size: var(--md-sys-typescale-body-medium-size);
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
   text-align: center;
 }
 
-:deep(.is-spinning) {
+.is-spinning {
   animation: starlist-spin 900ms linear infinite;
 }
 
@@ -469,19 +512,30 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :deep(.is-spinning) {
+  .is-spinning {
     animation: none;
+  }
+
+  .starlist-panel-enter-active,
+  .starlist-panel-leave-active {
+    transition: none;
   }
 }
 
 @media (max-width: 720px) {
+  .starlist__panel {
+    flex-direction: column;
+  }
+
   .starlist__search {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
+    width: 100%;
     max-width: none;
   }
 
   .starlist__sort {
     flex: 1 1 auto;
+    width: 100%;
   }
 }
 </style>

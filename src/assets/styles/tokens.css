@@ -1,9 +1,9 @@
 /*
  * 星鿬 StarTennessine — 非颜色类的设计令牌
  *
- * 颜色全部来自 src/assets/styles/schemes.css：由 scripts/generate-theme.mjs 用
- * Material 动态取色（material/theme）从种子色生成的 `--mtrl-sys-color-*` 角色，
- * 页面与 material 组件共用同一套。这里只保留字体、字号、形状、动效与布局令牌。
+ * 颜色全部由 index.html 里的 <m3e-theme> 运行时生成：按设置里的种子色、调色方案
+ * 与明暗模式写出整套 `--md-sys-color-*` 角色，页面与 M3E 组件共用同一套。
+ * 这里只保留字体、字号、形状、动效与布局令牌。
  */
 
 :root {
@@ -40,7 +40,7 @@
   --md-sys-shape-corner-small: 8px;
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
-  --md-sys-shape-corner-extra-large: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
   --md-sys-shape-corner-search: 32px;
   --md-sys-shape-corner-full: 999px;
 
@@ -56,21 +56,6 @@
   --st-layout-gutter: clamp(20px, 8vw, 128px);
   --st-layout-top: clamp(28px, 6vh, 64px);
 
-  /* ---------- material（md3.io）组件桥接 ----------
-   * `material/vue` 的组件在各自的 shadow root 里读取 `--mtrl-*` 令牌，
-   * 自定义属性可以继承进 shadow root。颜色由 schemes.css 提供，
-   * 这里只接字体与形状；material 的基础样式位于 `@layer mtrl.base`，未分层的声明始终优先。
-   */
-  --mtrl-ref-typeface-plain: var(--st-font-sans);
-  --mtrl-ref-typeface-brand: var(--st-font-sans);
-
-  --mtrl-sys-shape-corner-extra-small: var(--md-sys-shape-corner-extra-small);
-  --mtrl-sys-shape-corner-small: var(--md-sys-shape-corner-small);
-  --mtrl-sys-shape-corner-medium: var(--md-sys-shape-corner-medium);
-  --mtrl-sys-shape-corner-large: var(--md-sys-shape-corner-large);
-  --mtrl-sys-shape-corner-large-increased: var(--md-sys-shape-corner-extra-large);
-  --mtrl-sys-shape-corner-extra-large: var(--md-sys-shape-corner-extra-large);
-  --mtrl-sys-shape-corner-full: var(--md-sys-shape-corner-full);
 }
 
 :root[data-theme='dark'] {

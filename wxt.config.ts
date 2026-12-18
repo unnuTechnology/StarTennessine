@@ -5,6 +5,16 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
   srcDir: 'src',
+  // M3E（@m3e/web）组件是原生自定义元素（m3e-*），让 Vue 编译器把它们当自定义元素而非组件解析。
+  vue: {
+    vite: {
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag: string) => tag.startsWith('m3e-'),
+        },
+      },
+    },
+  },
   manifest: ({ browser }) => ({
     name: '星鿬 StarTennessine',
     short_name: '星鿬',
@@ -27,6 +37,12 @@ export default defineConfig({
       : {}),
   }),
   vite: () => ({
+    resolve: {
+      // m3e-form-field 会在 m3e-select 实例上重新定义 value 访问器（interceptProperty），
+      // Lit 的开发构建会把它误判为 class field shadowing 并抛错，导致 dev 下下拉框空白。
+      // 强制依赖解析到 production 条件（Lit 生产构建跳过该 DEV_MODE 检查）。
+      conditions: ['module', 'browser', 'production'],
+    },
     build: {
       // 新标签页资源全部本地化，避免首屏空白
       target: 'es2022',

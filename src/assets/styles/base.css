@@ -14,15 +14,15 @@ body {
 }
 
 html {
-  background-color: var(--mtrl-sys-color-surface);
+  background-color: var(--md-sys-color-surface);
 }
 
 body {
   font-family: var(--st-font-sans);
   font-size: var(--md-sys-typescale-body-large-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
-  color: var(--mtrl-sys-color-on-surface);
-  background-color: var(--mtrl-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
@@ -41,7 +41,7 @@ p {
 }
 
 a {
-  color: var(--mtrl-sys-color-primary);
+  color: var(--md-sys-color-primary);
   text-decoration: none;
 }
 
@@ -65,18 +65,18 @@ img {
 }
 
 :focus-visible {
-  outline: 3px solid var(--mtrl-sys-color-primary);
+  outline: 3px solid var(--md-sys-color-primary);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--mtrl-sys-color-primary) 30%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 30%, transparent);
 }
 
 /* 细滚动条，贴近 M3 的低调表面 */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--mtrl-sys-color-outline-variant) transparent;
+  scrollbar-color: var(--md-sys-color-outline-variant) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -88,7 +88,7 @@ img {
   border: 3px solid transparent;
   border-radius: var(--md-sys-shape-corner-full);
   background-clip: content-box;
-  background-color: var(--mtrl-sys-color-outline-variant);
+  background-color: var(--md-sys-color-outline-variant);
 }
 
 *::-webkit-scrollbar-track {

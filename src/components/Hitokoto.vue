@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import { MIconButton, MTooltip } from 'material/vue';
-import { iconMarkup } from '@/lib/icons';
 import { useHitokoto } from '@/composables/useHitokoto';
 
 const { quote, loading, refresh } = useHitokoto();
-
-const refreshIcon = iconMarkup('refresh');
 </script>
 
 <template>
@@ -13,17 +9,17 @@ const refreshIcon = iconMarkup('refresh');
     <blockquote class="hitokoto__text">{{ quote.text }}</blockquote>
     <figcaption class="hitokoto__footer">
       <span class="hitokoto__from">—— {{ quote.from }}</span>
-      <MIconButton
+      <m3e-icon-button
         id="hitokoto-refresh"
         class="hitokoto__refresh"
-        :class="{ 'is-spinning': loading }"
-        size="xs"
-        :icon="refreshIcon"
+        size="extra-small"
         :disabled="loading"
         aria-label="换一句"
         @click="refresh"
-      />
-      <MTooltip for="hitokoto-refresh" text="换一句" />
+      >
+        <m3e-icon name="refresh" variant="rounded" :class="{ 'is-spinning': loading }"></m3e-icon>
+      </m3e-icon-button>
+      <m3e-tooltip for="hitokoto-refresh">换一句</m3e-tooltip>
     </figcaption>
   </figure>
 </template>
@@ -43,7 +39,7 @@ const refreshIcon = iconMarkup('refresh');
   font-size: clamp(22px, 3.2vw, var(--md-sys-typescale-display-small-size));
   font-weight: 700;
   line-height: 1.3;
-  color: var(--mtrl-sys-color-on-surface);
+  color: var(--md-sys-color-on-surface);
   text-wrap: pretty;
 }
 
@@ -58,14 +54,14 @@ const refreshIcon = iconMarkup('refresh');
   font-size: clamp(15px, 1.8vw, 24px);
   font-weight: 300;
   line-height: 1.4;
-  color: var(--mtrl-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .hitokoto__refresh {
-  color: var(--mtrl-sys-color-outline);
+  color: var(--md-sys-color-outline);
 }
 
-.hitokoto__refresh.is-spinning::part(icon) {
+.hitokoto__refresh .is-spinning {
   animation: hitokoto-spin 900ms linear infinite;
 }
 
@@ -76,7 +72,7 @@ const refreshIcon = iconMarkup('refresh');
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hitokoto__refresh.is-spinning::part(icon) {
+  .hitokoto__refresh .is-spinning {
     animation: none;
   }
 }

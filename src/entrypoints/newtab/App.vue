@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { MButton, MIconButton, MToolbar, MTooltip } from 'material/vue';
 import Hitokoto from '@/components/Hitokoto.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SettingsSheet from '@/components/SettingsSheet.vue';
@@ -12,7 +11,6 @@ import { useSync } from '@/composables/useSync';
 import { useTheme } from '@/composables/useTheme';
 import { clearLocalData } from '@/lib/db';
 import { formatDateTime, formatRelativeTime } from '@/lib/format';
-import { iconMarkup } from '@/lib/icons';
 import { getSearchEngine, type SortKey } from '@/lib/types';
 
 const { settings, load, update } = useSettings();
@@ -23,11 +21,6 @@ const { progress, error, busy, run, cancel } = useSync();
 const settingsOpen = ref(false);
 const activeList = ref('all');
 const lastUsername = ref('');
-
-const syncIcon = iconMarkup('sync');
-const settingsIcon = iconMarkup('settings');
-const lightModeIcon = iconMarkup('light-mode');
-const darkModeIcon = iconMarkup('dark-mode');
 
 const themeLabel = computed(() => (resolved.value === 'dark' ? '切换到浅色模式' : '切换到深色模式'));
 
@@ -173,41 +166,43 @@ onMounted(async () => {
     </div>
 
     <div class="bottom-toolbar-anchor">
-      <MToolbar
+      <m3e-toolbar
         class="bottom-toolbar"
-        variant="floating"
-        color="standard"
+        variant="vibrant"
+        shape="rounded"
+        elevated
         aria-label="页面操作"
       >
-        <MButton
+        <m3e-button
           id="toolbar-sync"
           variant="tonal"
-          size="s"
-          :icon="syncIcon"
-          :class="{ 'is-spinning': busy }"
+          size="small"
           :disabled="busy"
           @click="onSyncClick"
         >
+          <m3e-icon slot="icon" name="sync" variant="rounded" :class="{ 'is-spinning': busy }"></m3e-icon>
           {{ syncLabel }}
-        </MButton>
-        <MTooltip for="toolbar-sync" :text="syncTitle" position="top" />
-        <MIconButton
+        </m3e-button>
+        <m3e-tooltip for="toolbar-sync" position="above">{{ syncTitle }}</m3e-tooltip>
+        <m3e-icon-button
           id="toolbar-theme"
-          variant="tonal"
-          :icon="resolved === 'dark' ? lightModeIcon : darkModeIcon"
+          variant="filled"
           :aria-label="themeLabel"
           @click="toggle"
-        />
-        <MTooltip for="toolbar-theme" :text="themeLabel" position="top" />
-        <MIconButton
+        >
+          <m3e-icon :name="resolved === 'dark' ? 'light_mode' : 'dark_mode'" variant="rounded"></m3e-icon>
+        </m3e-icon-button>
+        <m3e-tooltip for="toolbar-theme" position="above">{{ themeLabel }}</m3e-tooltip>
+        <m3e-icon-button
           id="toolbar-settings"
-          variant="tonal"
-          :icon="settingsIcon"
+          variant="filled"
           aria-label="设置"
           @click="settingsOpen = true"
-        />
-        <MTooltip for="toolbar-settings" text="设置" position="top" />
-      </MToolbar>
+        >
+          <m3e-icon name="settings" variant="rounded"></m3e-icon>
+        </m3e-icon-button>
+        <m3e-tooltip for="toolbar-settings" position="above">设置</m3e-tooltip>
+      </m3e-toolbar>
     </div>
 
     <SettingsSheet
@@ -221,7 +216,7 @@ onMounted(async () => {
 <style scoped>
 .page {
   min-height: 100vh;
-  background-color: var(--mtrl-sys-color-surface);
+  background-color: var(--md-sys-color-surface);
 }
 
 .page__inner {
@@ -243,12 +238,12 @@ onMounted(async () => {
 .bottom-toolbar {
   pointer-events: auto;
   max-width: calc(100% - 32px);
-}
-
-/* 统一药丸内部边距：四周内边距与按钮之间的间隙都用 8px，视觉上间距一致。 */
-.bottom-toolbar::part(bar) {
-  padding: 8px;
-  gap: 8px;
+  --m3e-toolbar-size: 56px;
+  --m3e-toolbar-spacing: 0px;
+  --m3e-toolbar-rounded-leading-space: 8px;
+  --m3e-toolbar-rounded-trailing-space: 8px;
+  --m3e-toolbar-rounded-top-space: 4px;
+  --m3e-toolbar-rounded-bottom-space: 4px;
 }
 
 .page__content {
@@ -274,7 +269,7 @@ onMounted(async () => {
   padding-left: 28px;
 }
 
-.is-spinning::part(icon) {
+.is-spinning {
   animation: page-spin 900ms linear infinite;
 }
 
@@ -285,7 +280,7 @@ onMounted(async () => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-spinning::part(icon) {
+  .is-spinning {
     animation: none;
   }
 }

@@ -8,7 +8,10 @@
     <script src="/theme-bootstrap.js"></script>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- m3e-theme 必须直接挂在 body 下：此时它把 --md-sys-color-* 写到 html 上，全页共用。 -->
+    <m3e-theme id="app-theme" color="#725c0c" scheme="auto" variant="tonal-spot" strong-focus>
+      <div id="app"></div>
+    </m3e-theme>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

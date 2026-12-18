@@ -44,7 +44,7 @@ Star 数据会同步到浏览器本地的 IndexedDB。浏览、搜索与排序�
 | 匿名回退 | 没有 Token 时回退到 REST 接口，至少可以浏览公开 Star；受匿名限流约束，且无法读取 Lists 与私有 Star。 |
 | 浏览与检索 | 左侧导航列出「全部 Star」与各个 Star List，右侧为瀑布流排布的仓库卡片；支持按仓库名、作者、描述、语言与主题搜索。 |
 | 本地排序 | 支持按 Star 时间、Star 数、最近更新时间排序，全部在本地完成。 |
-| 主题与调色方案 | 亮 / 暗两套色调都由 Material 动态取色从种子色生成，可在设置里切换调色方案（默认 Fruit Salad）；可跟随系统或手动切换明暗，首帧不闪烁。 |
+| 主题与调色方案 | 亮 / 暗两套色调都由 `m3e-theme` 从种子色动态取色生成，可在设置里切换调色方案（默认 Tonal Spot）；可跟随系统或手动切换明暗，首帧不闪烁。 |
 | 本地优先 | Token 与 Star 数据只保存在浏览器本地（`storage.local` / IndexedDB），不经过项目自建服务器。 |
 
 ## 🖼️ 截图与设计稿
@@ -77,7 +77,8 @@ pnpm dev          # Chromium 开发模式
 pnpm dev:firefox  # Firefox 开发模式
 ```
 
-开发模式会启动对应的浏览器并加载扩展，修改代码后可热更新。
+开发模式会启动本地 dev server（默认 `http://localhost:3000`），并把开发版本输出到
+`.output/chrome-mv3-dev`；在浏览器中手动加载该目录即可调试，修改代码后可热更新。
 
 ### 构建与打包
 
@@ -99,7 +100,8 @@ pnpm compile         # vue-tsc 类型检查
 4. 点击「加载已解压的扩展程序」，选择项目下的 `.output/chrome-mv3` 目录。
 5. 新建标签页，即可看到星鿬。
 
-> 使用 `pnpm dev` 时，WXT 会自行启动浏览器并加载开发版本；上面的手动步骤适合加载生产构建或排查加载问题。
+> 使用 `pnpm dev` 时，开发版本输出到 `.output/chrome-mv3-dev`，把第 4 步的目录换成它即可调试；
+> 上面的步骤也适合加载生产构建或排查加载问题。
 
 ### 在 Firefox 中加载
 
@@ -159,7 +161,7 @@ pnpm compile         # vue-tsc 类型检查
 ### 主题与搜索引擎
 
 - 主题可选「跟随系统」「亮色」「暗色」，设置会持久化。
-- 颜色由 Material 动态取色从种子色（当前为暖金色 `#725c0c`）生成，亮 / 暗各一套；设置里可切换调色方案，默认 Fruit Salad。
+- 颜色由 `m3e-theme` 从种子色（当前为暖金色 `#725c0c`）动态取色生成，亮 / 暗各一套；设置里可切换调色方案，默认 Tonal Spot。
 - 页面首帧即应用正确的明暗与调色方案，避免闪烁。
 - 搜索栏左侧的 Split Button 用各搜索引擎的图标显示当前引擎，点击展开菜单切换；当前内置 Bing、Google、百度、DuckDuckGo 与 GitHub。
 
@@ -236,9 +238,9 @@ GitHub GraphQL API 要求请求携带身份凭证，因此「全量同步 + List
 - [x] 同步体验：进度展示、中断、重试与增量快速刷新。
 - [x] 列表与搜索：全部 Star / Lists 导航、仓库卡片网格、关键词搜索与本地排序。
 - [x] 深色模式：Material 3 暗色方案、跟随系统或手动切换、首帧无闪烁。
-- [x] 界面组件：全部改用 [md3.io](https://md3.io/)（`material`）的 Vue 组件，设置界面一并重写。
+- [x] 界面组件：全部改用 [M3E](https://matraic.github.io/m3e/)（`@m3e/web`）的 Web Components，设置界面一并重写。
 - [x] 没有社交媒体预览的仓库不显示 Banner。
-- [x] 调色方案：颜色由 Material 动态取色从种子色生成，设置里可选（默认 Fruit Salad）。
+- [x] 调色方案：颜色由 `m3e-theme` 从种子色动态取色生成，设置里可选（默认 Tonal Spot）。
 
 ### 计划中
 
@@ -292,10 +294,10 @@ Star 数是同步时的快照。GitHub 上的 Star 数会持续变化，重新�
 | --- | --- |
 | 扩展框架 | [WXT](https://wxt.dev/) 0.21 |
 | UI | [Vue](https://vuejs.org/) 3.5（SFC + TypeScript） |
-| 组件库 | [material](https://md3.io/)（Material 3 Expressive Web Components 的 Vue 适配） |
+| 组件库 | [M3E](https://matraic.github.io/m3e/)（`@m3e/web`，Material 3 Expressive Web Components）与 `@m3e/icons` |
 | 构建 | [Vite](https://vite.dev/) |
 | 本地存储 | [Dexie](https://dexie.org/) 4 / IndexedDB |
-| 设计系统 | Material 3 Expressive，暖金种子色；色调由 `material/theme` 动态取色生成，亮 / 暗双主题 |
+| 设计系统 | Material 3 Expressive，暖金种子色；色调由 `m3e-theme` 动态取色生成，亮 / 暗双主题 |
 | 字体 | [@fontsource](https://fontsource.org/) 本地打包的 Google Sans Flex、Noto Sans SC、Noto Serif SC 与 JetBrains Mono |
 
 ### 目录结构
@@ -307,14 +309,11 @@ StarTennessine/
 │  │  └─ newtab/              # 新标签页入口：index.html、main.ts、App.vue
 │  ├─ components/             # SearchBar、Hitokoto、StarRail、RepoCard、StarGrid、SettingsSheet 等 Vue 组件
 │  ├─ composables/            # useSettings、useTheme、useStars、useHitokoto、useSync、useMediaQuery
-│  ├─ lib/                    # db.ts（IndexedDB / Dexie）、github.ts（GraphQL + REST）、sync.ts、types.ts、format.ts、icons.ts、preview.ts
+│  ├─ lib/                    # db.ts（IndexedDB / Dexie）、github.ts（GraphQL + REST）、sync.ts、types.ts、format.ts、preview.ts、m3e.ts（M3E 组件与图标注册）
 │  └─ assets/
-│     ├─ styles/              # tokens.css（非颜色令牌）、schemes.css（生成的调色方案）、base.css（基础样式）
-│     ├─ icons/               # 本地化的 Material Symbols 图标
-│     └─ engines/             # 搜索引擎图标
+│     └─ styles/              # tokens.css（非颜色令牌）、base.css（基础样式）
 ├─ public/
 │  └─ icon/                   # 扩展图标（16 / 32 / 48 / 96 / 128 px）
-├─ scripts/                   # generate-theme.mjs：从种子色生成调色方案
 ├─ images/                    # README 海报与 Logo
 ├─ .output/                   # 构建产物（生成，不提交）
 ├─ wxt.config.ts              # WXT 配置
@@ -336,7 +335,6 @@ StarTennessine/
 | `pnpm zip` | 打包 Chromium 发布 zip |
 | `pnpm zip:firefox` | 打包 Firefox 发布 zip |
 | `pnpm compile` | 使用 vue-tsc 做类型检查 |
-| `pnpm theme:generate` | 用 Material 动态取色从种子色重新生成 `src/assets/styles/schemes.css`（改动种子色或方案列表后运行） |
 
 ### 参与贡献
 
@@ -354,16 +352,15 @@ StarTennessine/
 | [Vue](https://vuejs.org/) | 新标签页 UI | MIT |
 | [Vite](https://vite.dev/) | 前端构建工具 | MIT |
 | [Dexie.js](https://dexie.org/) | IndexedDB 封装 | Apache-2.0 |
-| [material](https://md3.io/) | Material 3 Expressive 组件（Web Components 与 Vue 适配）与动态取色 | MIT |
-| [Simple Icons](https://simpleicons.org/) | 搜索引擎图标（Bing、Google、百度、DuckDuckGo、GitHub） | CC0-1.0 |
-| [Material Color Utilities](https://github.com/material-foundation/material-color-utilities) | 开发期依赖，暂未直接使用 | Apache-2.0 |
+| [M3E](https://matraic.github.io/m3e/)（`@m3e/web`） | Material 3 Expressive Web Components 与动态取色（m3e-theme） | MIT |
+| [@m3e/icons](https://matraic.github.io/m3e/) | 本地化的 Material Symbols 图标 | MIT |
 | [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) | 界面/正文主字体（拉丁） | SIL Open Font License 1.1 |
 | [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) | 中文正文字体 | SIL Open Font License 1.1 |
 | [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC) | 衬线字体（一言/引用排版） | SIL Open Font License 1.1 |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | 等宽字体 | SIL Open Font License 1.1 |
 | [@fontsource](https://fontsource.org/) | 本地字体打包 | MIT（字体本身遵循各自许可） |
 
-字体通过 `@fontsource` 随扩展本地打包，不依赖外部 CDN。Material 3 Expressive 是 Google 的设计体系，本项目使用 `material` 的组件，并由它的动态取色从种子色生成全部色调。
+字体通过 `@fontsource` 随扩展本地打包，不依赖外部 CDN。Material 3 Expressive 是 Google 的设计体系，本项目使用 M3E 的组件，并由 `m3e-theme` 的动态取色从种子色生成全部色调。
 
 感谢 [Hitokoto](https://hitokoto.cn/) 提供的一言开放接口，也感谢所有提交 Issue、建议与代码的贡献者。
 
