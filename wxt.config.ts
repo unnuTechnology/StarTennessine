@@ -19,7 +19,7 @@ export default defineConfig({
     name: '星鿬 StarTennessine',
     short_name: '星鿬',
     description: 'Material 3 Expressive 风格的 GitHub Stars 新标签页：搜索互联网，浏览任意账号的 Star 仓库。',
-    version: '0.1.0',
+    version: '0.1.0a1',
     permissions: ['storage', 'unlimitedStorage'],
     host_permissions: ['https://api.github.com/*'],
     ...(browser === 'firefox'
