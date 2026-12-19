@@ -254,7 +254,7 @@ onBeforeUnmount(() => {
       </Transition>
     </header>
 
-    <m3e-card v-if="syncing" class="banner" variant="outlined" role="status" aria-live="polite">
+    <m3e-card v-if="syncing" class="banner" variant="filled" role="status" aria-live="polite">
       <div class="banner__content">
         <div class="banner__row">
           <m3e-icon name="sync" variant="rounded" class="is-spinning"></m3e-icon>
@@ -271,7 +271,7 @@ onBeforeUnmount(() => {
       </div>
     </m3e-card>
 
-    <m3e-card v-else-if="error" class="banner banner--error" variant="outlined" role="alert">
+    <m3e-card v-else-if="error" class="banner banner--error" variant="filled" role="alert">
       <div class="banner__content">
         <div class="banner__row">
           <m3e-icon name="error" variant="rounded"></m3e-icon>
@@ -283,45 +283,52 @@ onBeforeUnmount(() => {
     </m3e-card>
 
     <div v-if="loading && !repos.length" class="starlist__loading">
-      <m3e-circular-progress-indicator indeterminate aria-label="正在读取本地 Star 数据"></m3e-circular-progress-indicator>
+      <m3e-loading-indicator
+        variant="contained"
+        synchronized
+        aria-label="正在读取本地 Star 数据"
+      ></m3e-loading-indicator>
       <p>正在读取本地数据……</p>
     </div>
 
-    <m3e-card v-else-if="!configured" class="empty" variant="outlined">
-      <div class="empty__content">
+    <div v-else-if="!configured" class="empty">
+      <span class="empty__badge" aria-hidden="true">
+        <m3e-shape class="empty__shape" name="soft-burst"></m3e-shape>
         <m3e-icon name="person" variant="rounded"></m3e-icon>
-        <h3>先指定一个 GitHub 账号</h3>
-        <p>在设置中填写用户名，星鿬会把该账号的 Star 仓库同步到本地并展示在这里。</p>
-        <m3e-button variant="filled" size="medium" @click="emit('open-settings')">打开设置</m3e-button>
-      </div>
-    </m3e-card>
+      </span>
+      <h3>先指定一个 GitHub 账号</h3>
+      <p>在设置中填写用户名，星鿬会把该账号的 Star 仓库同步到本地并展示在这里。</p>
+      <m3e-button variant="filled" size="medium" @click="emit('open-settings')">打开设置</m3e-button>
+    </div>
 
-    <m3e-card v-else-if="!repos.length" class="empty" variant="outlined">
-      <div class="empty__content">
+    <div v-else-if="!repos.length" class="empty">
+      <span class="empty__badge" aria-hidden="true">
+        <m3e-shape class="empty__shape" name="soft-burst"></m3e-shape>
         <m3e-icon name="cloud_download" variant="rounded"></m3e-icon>
-        <h3>本地还没有 Star 数据</h3>
-        <p>
-          点击下方按钮从 GitHub 同步
-          <template v-if="!hasToken">
-            。当前未配置 Token，将使用匿名 REST 接口（限流 60 次/小时，且无法读取 Star 列表）
-          </template>
-          。
-        </p>
-        <m3e-button variant="filled" size="medium" :disabled="syncing" @click="emit('sync', 'full')">
-          <m3e-icon slot="icon" name="sync" variant="rounded"></m3e-icon>
-          开始同步
-        </m3e-button>
-      </div>
-    </m3e-card>
+      </span>
+      <h3>本地还没有 Star 数据</h3>
+      <p>
+        点击下方按钮从 GitHub 同步
+        <template v-if="!hasToken">
+          。当前未配置 Token，将使用匿名 REST 接口（限流 60 次/小时，且无法读取 Star 列表）
+        </template>
+        。
+      </p>
+      <m3e-button variant="filled" size="medium" :disabled="syncing" @click="emit('sync', 'full')">
+        <m3e-icon slot="icon" name="sync" variant="rounded"></m3e-icon>
+        开始同步
+      </m3e-button>
+    </div>
 
-    <m3e-card v-else-if="!filtered.length" class="empty" variant="outlined">
-      <div class="empty__content">
+    <div v-else-if="!filtered.length" class="empty">
+      <span class="empty__badge" aria-hidden="true">
+        <m3e-shape class="empty__shape" name="soft-burst"></m3e-shape>
         <m3e-icon name="search_off" variant="rounded"></m3e-icon>
-        <h3>没有匹配的仓库</h3>
-        <p>当前列表或关键词下没有找到结果，可以换个关键词或切回「全部 Star」。</p>
-        <m3e-button variant="tonal" size="medium" @click="clearFilters">清除筛选</m3e-button>
-      </div>
-    </m3e-card>
+      </span>
+      <h3>没有匹配的仓库</h3>
+      <p>当前列表或关键词下没有找到结果，可以换个关键词或切回「全部 Star」。</p>
+      <m3e-button variant="tonal" size="medium" @click="clearFilters">清除筛选</m3e-button>
+    </div>
 
     <template v-else>
       <div class="grid">
@@ -358,15 +365,16 @@ onBeforeUnmount(() => {
 }
 
 .starlist__title h2 {
-  font-size: var(--md-sys-typescale-title-large-size);
-  font-weight: 500;
+  font-size: var(--md-sys-typescale-title-large-font-size);
+  font-weight: 600;
   line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: -0.1px;
   color: var(--md-sys-color-on-surface);
 }
 
 .starlist__meta {
   margin-top: 2px;
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   color: var(--md-sys-color-on-surface-variant);
 }
@@ -398,26 +406,26 @@ onBeforeUnmount(() => {
 .starlist-panel-enter-active,
 .starlist-panel-leave-active {
   transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+    opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-emphasized),
+    transform var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-emphasized);
 }
 
 .starlist-panel-enter-from,
 .starlist-panel-leave-to {
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translateY(-6px) scale(0.98);
 }
 
 .banner {
   margin-bottom: 20px;
-  --m3e-outlined-card-container-color: var(--md-sys-color-surface-container-low);
-  --m3e-outlined-card-outline-color: transparent;
-  --m3e-outlined-card-text-color: var(--md-sys-color-on-surface);
+  --m3e-card-shape: var(--st-shape-group);
+  --m3e-filled-card-container-color: var(--md-sys-color-secondary-container);
+  --m3e-filled-card-text-color: var(--md-sys-color-on-secondary-container);
 }
 
 .banner--error {
-  --m3e-outlined-card-container-color: var(--md-sys-color-error-container);
-  --m3e-outlined-card-text-color: var(--md-sys-color-on-error-container);
+  --m3e-filled-card-container-color: var(--md-sys-color-error-container);
+  --m3e-filled-card-text-color: var(--md-sys-color-on-error-container);
 }
 
 .banner__content {
@@ -436,7 +444,7 @@ onBeforeUnmount(() => {
 .banner__text {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
 }
 
@@ -444,11 +452,17 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   padding: 72px 24px;
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.starlist__loading m3e-loading-indicator {
+  --m3e-loading-indicator-container-size: 56px;
+  --m3e-loading-indicator-contained-container-color: var(--md-sys-color-secondary-container);
+  --m3e-loading-indicator-contained-active-indicator-color: var(--md-sys-color-primary);
 }
 
 /* 瀑布流：各列高度独立，卡片不再按行对齐 */
@@ -466,37 +480,60 @@ onBeforeUnmount(() => {
   height: 1px;
 }
 
-.empty__content {
+/* 空状态不再是一整块描边大卡片，而是留白 + 一枚 Expressive 形状徽章。 */
+.empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 56px 24px;
+  padding: 64px 24px 72px;
   color: var(--md-sys-color-on-surface-variant);
   text-align: center;
 }
 
-.empty m3e-icon {
+.empty__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 8px;
+}
+
+.empty__shape {
+  position: absolute;
+  inset: 0;
+  --m3e-shape-size: 96px;
+  --m3e-shape-container-color: var(--md-sys-color-primary-container);
+}
+
+.empty__badge m3e-icon {
+  position: relative;
   --m3e-icon-size: 40px;
-  color: var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .empty h3 {
-  font-size: var(--md-sys-typescale-title-large-size);
+  font-size: var(--md-sys-typescale-title-large-font-size);
   font-weight: 500;
+  line-height: var(--md-sys-typescale-title-large-line-height);
   color: var(--md-sys-color-on-surface);
 }
 
 .empty p {
   max-width: 46ch;
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
+}
+
+.empty m3e-button {
+  margin-top: 8px;
 }
 
 .starlist__more,
 .starlist__end {
   margin-top: 20px;
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   color: var(--md-sys-color-on-surface-variant);
   text-align: center;
 }

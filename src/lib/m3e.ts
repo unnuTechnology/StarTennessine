@@ -16,8 +16,7 @@ import '@m3e/web/button';
 import '@m3e/web/toolbar';
 import '@m3e/web/tooltip';
 import '@m3e/web/card';
-import '@m3e/web/chips';
-import '@m3e/web/divider';
+import '@m3e/web/shape';
 // 表单与设置
 import '@m3e/web/form-field';
 import '@m3e/web/select';
@@ -27,14 +26,14 @@ import '@m3e/web/dialog';
 import '@m3e/web/search';
 // 导航与列表
 import '@m3e/web/nav-rail';
-import '@m3e/web/tabs';
 import '@m3e/web/list';
 // 状态与反馈
 import '@m3e/web/progress-indicator';
-import '@m3e/web/skeleton';
+import '@m3e/web/loading-indicator';
 
 // 本地 Material Symbols（rounded）图标，按需注册
 import '@m3e/icons/rounded/archive';
+import '@m3e/icons/rounded/bookmark';
 import '@m3e/icons/rounded/brightness_auto';
 import '@m3e/icons/rounded/cloud_download';
 import '@m3e/icons/rounded/close';

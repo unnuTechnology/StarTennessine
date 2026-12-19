@@ -14,7 +14,7 @@ Relight your stars
 
 ## 📖 简介
 
-星鿬（StarTennessine）是一款面向 Chromium 与 Gecko 的浏览器扩展，可在 Chrome、Edge 与 Firefox 中运行。它接管浏览器的新标签页：上方是可切换搜索引擎的网页搜索栏，下方展示「设置中指定的某个 GitHub 账号」Star 过的仓库。
+星鿬（StarTennessine）是一款面向 Chromium 与 Gecko 的浏览器扩展，可在 Chrome、Edge 与 Firefox 中运行。它接管浏览器的新标签页：上方是一言引文与网页搜索栏（搜索引擎在设置里选择），下方展示「设置中指定的某个 GitHub 账号」Star 过的仓库。
 
 Star 数据会同步到浏览器本地的 IndexedDB。浏览、搜索与排序都在本地完成，不会因为翻页或输入关键词而反复请求 GitHub；已经同步的仓库信息即使暂时离线也仍然可见。项目不设账号体系，也不经过任何第三方中转服务。
 
@@ -36,13 +36,13 @@ Star 数据会同步到浏览器本地的 IndexedDB。浏览、搜索与排序�
 
 | 能力 | 说明 |
 | --- | --- |
-| 新标签页骨架 | 一言（Hitokoto）引文、可切换搜索引擎的 Split Button 搜索栏，以及亮色 / 暗色两种外观。 |
-| 搜索引擎 | 内置 Bing、Google、百度、DuckDuckGo 与 GitHub，可在设置中切换默认引擎。 |
+| 新标签页骨架 | 一言（Hitokoto）引文、与一言同宽的搜索栏，以及 Material 3 Expressive 风格的界面与亮色 / 暗色两种外观。 |
+| 搜索引擎 | 内置 Bing、Google、百度、DuckDuckGo、Wikipedia 与求闻百科，可在设置中切换默认引擎。 |
 | 账号设置 | 指定要展示 Star 的 GitHub 用户名；可选填 Personal Access Token；可调整主题、调色方案、搜索引擎与同步偏好。 |
 | 全量同步 | 通过 GitHub GraphQL 分页拉取全部 Star 仓库（每页 100 条，按 Star 时间排序），并同步 GitHub Star Lists；写入本地 IndexedDB。 |
 | 稳健的同步过程 | 显示同步进度，支持中断与失败重试；首次全量同步后可做增量快速刷新。 |
 | 匿名回退 | 没有 Token 时回退到 REST 接口，至少可以浏览公开 Star；受匿名限流约束，且无法读取 Lists 与私有 Star。 |
-| 浏览与检索 | 左侧导航列出「全部 Star」与各个 Star List，右侧为瀑布流排布的仓库卡片；支持按仓库名、作者、描述、语言与主题搜索。 |
+| 浏览与检索 | 左侧始终展开的导航栏列出「全部 Star」与各个 Star List，右侧为瀑布流排布的仓库卡片；支持按仓库名、作者、描述、语言与主题搜索。 |
 | 本地排序 | 支持按 Star 时间、Star 数、最近更新时间排序，全部在本地完成。 |
 | 主题与调色方案 | 亮 / 暗两套色调都由 `m3e-theme` 从种子色动态取色生成，可在设置里切换调色方案（默认 Tonal Spot）；可跟随系统或手动切换明暗，首帧不闪烁。 |
 | 本地优先 | Token 与 Star 数据只保存在浏览器本地（`storage.local` / IndexedDB），不经过项目自建服务器。 |
@@ -152,7 +152,7 @@ pnpm compile         # vue-tsc 类型检查
 
 ### 浏览、搜索与排序
 
-- 左侧导航展示「全部 Star」与各个 Star List，点击即可切换视图。
+- 左侧导航始终以展开模式展示「全部 Star」与各个 Star List，点击即可切换视图；窄窗口下自动改为占满整行。
 - 右侧仓库卡片包含头像、仓库名与作者、描述、Star 数、Star 时间与语言；仓库主设置过社交媒体预览（Social preview）时，卡片顶部会显示预览图，没有预览的仓库不显示 Banner。
 - 搜索框支持按仓库名、作者、描述、语言和主题匹配，输入即筛选。
 - 排序支持 Star 时间、Star 数与最近更新时间。
@@ -163,7 +163,7 @@ pnpm compile         # vue-tsc 类型检查
 - 主题可选「跟随系统」「亮色」「暗色」，设置会持久化。
 - 颜色由 `m3e-theme` 从种子色（当前为暖金色 `#725c0c`）动态取色生成，亮 / 暗各一套；设置里可切换调色方案，默认 Tonal Spot。
 - 页面首帧即应用正确的明暗与调色方案，避免闪烁。
-- 搜索栏左侧的 Split Button 用各搜索引擎的图标显示当前引擎，点击展开菜单切换；当前内置 Bing、Google、百度、DuckDuckGo 与 GitHub。
+- 搜索栏铺满内容列，与一言引文左右边距一致并保持居中；搜索引擎在设置里选择，当前内置 Bing、Google、百度、DuckDuckGo、Wikipedia 与求闻百科。
 
 ## 🔍 工作原理
 
@@ -232,7 +232,7 @@ GitHub GraphQL API 要求请求携带身份凭证，因此「全量同步 + List
 
 ### 已实现（0.1.0）
 
-- [x] 新标签页骨架：一言引文、搜索引擎 Split Button、亮 / 暗主题。
+- [x] 新标签页骨架：一言引文、与一言同宽的搜索栏、亮 / 暗主题。
 - [x] 设置：GitHub 用户名、可选 Token、主题、搜索引擎与同步偏好。
 - [x] 全量同步：GraphQL 分页拉取 Star 仓库与 Star Lists，写入 IndexedDB。
 - [x] 同步体验：进度展示、中断、重试与增量快速刷新。
@@ -241,13 +241,13 @@ GitHub GraphQL API 要求请求携带身份凭证，因此「全量同步 + List
 - [x] 界面组件：全部改用 [M3E](https://matraic.github.io/m3e/)（`@m3e/web`）的 Web Components，设置界面一并重写。
 - [x] 没有社交媒体预览的仓库不显示 Banner。
 - [x] 调色方案：颜色由 `m3e-theme` 从种子色动态取色生成，设置里可选（默认 Tonal Spot）。
+- [x] 在设置里选择种子色。
+- [x] 更加 Expressive 的设计：始终展开的 Star 列表边栏、20px 圆角卡片、Expressive 形状徽章与弹簧动效。
 
 ### 计划中
 
-- [ ] 在设置里选择种子色
 - [ ] 把控制项做成按钮组
 - [ ] 背景图与模糊
-- [ ] 更加 Expressive 的设计
 - [ ] 自定义搜索引擎
 - [ ] 评估上架 Edge 与 Firefox 插件商城
   - Chrome 商店不在考虑范围内
@@ -308,10 +308,10 @@ StarTennessine/
 │  ├─ entrypoints/
 │  │  └─ newtab/              # 新标签页入口：index.html、main.ts、App.vue
 │  ├─ components/             # SearchBar、Hitokoto、StarRail、RepoCard、StarGrid、SettingsSheet 等 Vue 组件
-│  ├─ composables/            # useSettings、useTheme、useStars、useHitokoto、useSync、useMediaQuery
+│  ├─ composables/            # useSettings、useTheme、useStars、useHitokoto、useSync
 │  ├─ lib/                    # db.ts（IndexedDB / Dexie）、github.ts（GraphQL + REST）、sync.ts、types.ts、format.ts、preview.ts、m3e.ts（M3E 组件与图标注册）
 │  └─ assets/
-│     └─ styles/              # tokens.css（非颜色令牌）、base.css（基础样式）
+│     └─ styles/              # tokens.css（字体/布局/Expressive 语义令牌）、base.css（基础样式）
 ├─ public/
 │  └─ icon/                   # 扩展图标（16 / 32 / 48 / 96 / 128 px）
 ├─ images/                    # README 海报与 Logo

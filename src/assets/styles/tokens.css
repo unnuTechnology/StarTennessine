@@ -1,9 +1,11 @@
 /*
- * 星鿬 StarTennessine — 非颜色类的设计令牌
+ * 星鿬 StarTennessine — 项目自己的设计令牌
  *
- * 颜色全部由 index.html 里的 <m3e-theme> 运行时生成：按设置里的种子色、调色方案
- * 与明暗模式写出整套 `--md-sys-color-*` 角色，页面与 M3E 组件共用同一套。
- * 这里只保留字体、字号、形状、动效与布局令牌。
+ * 颜色、字号/行高、形状圆角与动效令牌都由 M3E 主题运行时生成：
+ * index.html 里的 <m3e-theme> 按设置里的种子色、调色方案与明暗模式写出整套
+ * `--md-sys-color-*`、`--md-sys-typescale-*`、`--md-sys-shape-corner-*` 与
+ * `--md-sys-motion-*`，页面与 M3E 组件共用同一套。这里只补充字体、布局与
+ * 少量 Expressive 语义令牌，避免与运行时重复定义导致漂移。
  */
 
 :root {
@@ -17,55 +19,20 @@
   --st-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
     'Liberation Mono', monospace;
 
-  /* ---------- 字号/行高（M3 type scale 中本项目用到的部分） ---------- */
-  --md-sys-typescale-display-small-size: 36px;
-  --md-sys-typescale-display-small-line-height: 44px;
-  --md-sys-typescale-headline-medium-size: 28px;
-  --md-sys-typescale-headline-medium-line-height: 36px;
-  --md-sys-typescale-title-large-size: 22px;
-  --md-sys-typescale-title-large-line-height: 28px;
-  --md-sys-typescale-title-medium-size: 16px;
-  --md-sys-typescale-title-medium-line-height: 24px;
-  --md-sys-typescale-body-large-size: 16px;
-  --md-sys-typescale-body-large-line-height: 24px;
-  --md-sys-typescale-body-medium-size: 14px;
-  --md-sys-typescale-body-medium-line-height: 20px;
-  --md-sys-typescale-label-large-size: 14px;
-  --md-sys-typescale-label-large-line-height: 20px;
-  --md-sys-typescale-label-small-size: 11px;
-  --md-sys-typescale-label-small-line-height: 16px;
+  /* ---------- Expressive 语义形状 ---------- */
+  /* 卡片与分组容器使用比标准 12px 更饱满的圆角（对应 M3 的 large-increased = 20px）。 */
+  --st-shape-card: var(--md-sys-shape-corner-large-increased, 20px);
+  --st-shape-group: var(--md-sys-shape-corner-large-increased, 20px);
 
-  /* ---------- 形状 ---------- */
-  --md-sys-shape-corner-extra-small: 4px;
-  --md-sys-shape-corner-small: 8px;
-  --md-sys-shape-corner-medium: 12px;
-  --md-sys-shape-corner-large: 16px;
-  --md-sys-shape-corner-extra-large: 28px;
-  --md-sys-shape-corner-search: 32px;
-  --md-sys-shape-corner-full: 999px;
-
-  /* ---------- 动效（Emphasized） ---------- */
-  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --md-sys-motion-duration-short: 150ms;
-  --md-sys-motion-duration-medium: 300ms;
-  --md-sys-motion-duration-long: 500ms;
+  /* ---------- M3E 组件形状微调 ---------- */
+  /* 描边表单字段默认 4px，圆润一些更贴合 Expressive 的柔和轮廓。 */
+  --m3e-outlined-form-field-container-shape: var(--md-sys-shape-corner-medium, 12px);
 
   /* ---------- 布局 ---------- */
   --st-layout-max-width: 1184px;
   --st-layout-gutter: clamp(20px, 8vw, 128px);
-  --st-layout-top: clamp(28px, 6vh, 64px);
-
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --md-sys-motion-duration-short: 0ms;
-    --md-sys-motion-duration-medium: 0ms;
-    --md-sys-motion-duration-long: 0ms;
-  }
 }

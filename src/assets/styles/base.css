@@ -19,7 +19,7 @@ html {
 
 body {
   font-family: var(--st-font-sans);
-  font-size: var(--md-sys-typescale-body-large-size);
+  font-size: var(--md-sys-typescale-body-large-font-size);
   line-height: var(--md-sys-typescale-body-large-line-height);
   color: var(--md-sys-color-on-surface);
   background-color: var(--md-sys-color-surface);
@@ -57,6 +57,18 @@ button {
 input {
   font: inherit;
   color: inherit;
+}
+
+/* 搜索类输入框自带「清除」按钮，和 M3E 的 clearable / suffix 按钮重复，隐藏原生那一个。 */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+/* 表单字段自身会高亮边框与标签，内部输入框不再叠一圈原生焦点轮廓。 */
+m3e-form-field input:focus-visible {
+  outline: none;
 }
 
 img {

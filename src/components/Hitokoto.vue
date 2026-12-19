@@ -36,7 +36,7 @@ const { quote, loading, refresh } = useHitokoto();
 .hitokoto__text {
   margin: 0;
   font-family: var(--st-font-serif);
-  font-size: clamp(22px, 3.2vw, var(--md-sys-typescale-display-small-size));
+  font-size: clamp(22px, 3.2vw, var(--md-sys-typescale-display-small-font-size));
   font-weight: 700;
   line-height: 1.3;
   color: var(--md-sys-color-on-surface);

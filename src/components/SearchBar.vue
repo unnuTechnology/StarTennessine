@@ -56,14 +56,34 @@ defineExpose({ focus });
 .searchbar {
   display: flex;
   align-items: center;
-  justify-content: center;
   width: 100%;
 }
 
+/* 与一言同宽：铺满内容列，不再限制在 720px；圆角与搜索框胶囊一致，焦点环包住整个搜索框。 */
 .searchbar__field {
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  max-width: 720px;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: box-shadow var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-emphasized);
+}
+
+.searchbar__field:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary) 32%, transparent);
+}
+
+.searchbar__field m3e-icon {
+  color: var(--md-sys-color-primary);
+}
+
+/* 焦点由外层搜索框统一呈现，输入框本身不再画第二圈轮廓。 */
+.searchbar__field input:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searchbar__field {
+    transition: none;
+  }
 }
 </style>

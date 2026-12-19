@@ -175,7 +175,7 @@ onMounted(async () => {
       >
         <m3e-button
           id="toolbar-sync"
-          variant="tonal"
+          variant="filled"
           size="small"
           :disabled="busy"
           @click="onSyncClick"
@@ -184,21 +184,11 @@ onMounted(async () => {
           {{ syncLabel }}
         </m3e-button>
         <m3e-tooltip for="toolbar-sync" position="above">{{ syncTitle }}</m3e-tooltip>
-        <m3e-icon-button
-          id="toolbar-theme"
-          variant="filled"
-          :aria-label="themeLabel"
-          @click="toggle"
-        >
+        <m3e-icon-button id="toolbar-theme" :aria-label="themeLabel" @click="toggle">
           <m3e-icon :name="resolved === 'dark' ? 'light_mode' : 'dark_mode'" variant="rounded"></m3e-icon>
         </m3e-icon-button>
         <m3e-tooltip for="toolbar-theme" position="above">{{ themeLabel }}</m3e-tooltip>
-        <m3e-icon-button
-          id="toolbar-settings"
-          variant="filled"
-          aria-label="设置"
-          @click="settingsOpen = true"
-        >
+        <m3e-icon-button id="toolbar-settings" aria-label="设置" @click="settingsOpen = true">
           <m3e-icon name="settings" variant="rounded"></m3e-icon>
         </m3e-icon-button>
         <m3e-tooltip for="toolbar-settings" position="above">设置</m3e-tooltip>
@@ -238,12 +228,8 @@ onMounted(async () => {
 .bottom-toolbar {
   pointer-events: auto;
   max-width: calc(100% - 32px);
-  --m3e-toolbar-size: 56px;
-  --m3e-toolbar-spacing: 0px;
-  --m3e-toolbar-rounded-leading-space: 8px;
-  --m3e-toolbar-rounded-trailing-space: 8px;
-  --m3e-toolbar-rounded-top-space: 4px;
-  --m3e-toolbar-rounded-bottom-space: 4px;
+  --m3e-toolbar-size: 60px;
+  --m3e-toolbar-spacing: 4px;
 }
 
 .page__content {

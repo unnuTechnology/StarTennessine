@@ -277,8 +277,6 @@ function onQuoteChange(event: Event): void {
         </m3e-list>
       </section>
 
-      <m3e-divider></m3e-divider>
-
       <!-- 外观 -->
       <section class="group">
         <h3 class="group__title">外观</h3>
@@ -374,8 +372,6 @@ function onQuoteChange(event: Event): void {
         </m3e-list>
       </section>
 
-      <m3e-divider></m3e-divider>
-
       <!-- 搜索 -->
       <section class="group">
         <h3 class="group__title">搜索</h3>
@@ -400,8 +396,6 @@ function onQuoteChange(event: Event): void {
           </m3e-list-item>
         </m3e-list>
       </section>
-
-      <m3e-divider></m3e-divider>
 
       <!-- 关于 -->
       <section class="group">
@@ -448,38 +442,48 @@ function onQuoteChange(event: Event): void {
 <style scoped>
 .settings {
   /* 窄窗口下也要留出两侧边距；M3E 的 --m3e-dialog-max-width 会覆盖其自带的视口上限 */
-  --m3e-dialog-max-width: min(640px, calc(100vw - 32px));
+  --m3e-dialog-max-width: min(680px, calc(100vw - 32px));
   --m3e-dialog-max-height: calc(100vh - 32px);
+  --m3e-dialog-shape: var(--md-sys-shape-corner-extra-large);
 }
 
 .settings__title {
-  font-size: var(--md-sys-typescale-headline-small-size, 24px);
+  font-size: var(--md-sys-typescale-headline-small-font-size, 24px);
   font-weight: 500;
 }
 
 .settings__body {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 28px;
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
+/* 分组标题退为轻量说明文字：不与主标题抢层级，也不和 primary 色按钮混在一起。 */
 .group__title {
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: 500;
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  color: var(--md-sys-color-primary);
-  margin-bottom: 2px;
+  padding-inline: 4px;
+  font-size: var(--md-sys-typescale-label-large-font-size);
+  font-weight: 600;
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: 0.1px;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
-/* 每个设置项是一个 List item；描述和控件都放在 supporting-text 区块内，与标题左对齐 */
+/* 每个设置项是一个 List item；描述和控件都放在 supporting-text 区块内，与标题左对齐。
+   分段列表项默认是纯 surface 白块，这里改为比对话框底色更深一档的容器色，形成清晰的组块。 */
 .settings__list {
-  --m3e-segmented-list-segment-gap: 8px;
+  --m3e-segmented-list-segment-gap: 6px;
+  --m3e-segmented-list-container-shape: var(--st-shape-group);
+  --m3e-segmented-list-item-container-shape: var(--md-sys-shape-corner-large);
+  --m3e-segmented-list-item-hover-container-shape: var(--md-sys-shape-corner-large);
+  --m3e-segmented-list-item-focus-container-shape: var(--md-sys-shape-corner-large);
+  --m3e-segmented-list-item-selected-container-shape: var(--md-sys-shape-corner-large);
+  --m3e-segmented-list-item-container-color: var(--md-sys-color-surface-container-low);
 }
 
 .item__details {
@@ -496,8 +500,12 @@ function onQuoteChange(event: Event): void {
   min-width: 0;
 }
 
-.item__control > m3e-form-field {
+.item__control > m3e-form-field,
+.item__control m3e-form-field {
   width: 100%;
+  /* m3e-form-field 默认固定 270px 宽，窄对话框里会溢出；改为跟随容器。 */
+  --m3e-form-field-width: 100%;
+  min-width: 0;
 }
 
 .item__control > .segmented {
@@ -540,6 +548,7 @@ function onQuoteChange(event: Event): void {
 .field__input {
   flex: 1 1 auto;
   min-width: 0;
+  --m3e-form-field-width: 100%;
 }
 
 .field__action {
@@ -549,13 +558,13 @@ function onQuoteChange(event: Event): void {
 }
 
 .help {
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   color: var(--md-sys-color-on-surface-variant);
 }
 
 .status {
-  font-size: var(--md-sys-typescale-body-medium-size);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
   line-height: var(--md-sys-typescale-body-medium-line-height);
   color: var(--md-sys-color-primary);
 }
@@ -569,7 +578,7 @@ function onQuoteChange(event: Event): void {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: var(--md-sys-typescale-body-large-size);
+  font-size: var(--md-sys-typescale-body-large-font-size);
 }
 
 .row--wrap {
