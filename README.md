@@ -2,6 +2,8 @@
 
 <div align="center">
 
+![Banner](images/Poster.png)
+
 # 星鿬 · StarTennessine
 
 **星鿬 - GitHub Stars 新标签页**
