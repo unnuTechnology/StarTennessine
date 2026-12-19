@@ -229,7 +229,11 @@ onMounted(async () => {
   pointer-events: auto;
   max-width: calc(100% - 32px);
   --m3e-toolbar-size: 60px;
-  --m3e-toolbar-spacing: 4px;
+  --m3e-toolbar-spacing: 0px;
+  --m3e-toolbar-rounded-leading-space: 8px;
+  --m3e-toolbar-rounded-trailing-space: 8px;
+  --m3e-toolbar-rounded-top-space: 4px;
+  --m3e-toolbar-rounded-bottom-space: 4px;
 }
 
 .page__content {
